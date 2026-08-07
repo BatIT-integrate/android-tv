@@ -28,6 +28,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,9 +37,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -290,6 +298,7 @@ private fun HeroBlock(
         modifier = Modifier
             .fillMaxWidth()
             .height(if (compact) 220.dp else 320.dp),
+        autoFocus = true,
         onClick = { onAction(PortalAction.OpenDetails(content.id)) },
     ) {
         Box(
@@ -694,10 +703,17 @@ private fun UnsupportedBlock(
 private fun FocusableBox(
     colors: PortalColors,
     modifier: Modifier = Modifier,
+    autoFocus: Boolean = false,
     onClick: () -> Unit,
     content: @Composable BoxScopeCompat.() -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(autoFocus) {
+        if (autoFocus) focusRequester.requestFocus()
+    }
+
     Box(
         modifier = modifier
             .scale(if (focused) 1.035f else 1f)
@@ -706,7 +722,19 @@ private fun FocusableBox(
                 border = if (focused) BorderStroke(4.dp, colors.focus) else BorderStroke(1.dp, Color.Transparent),
                 shape = RoundedCornerShape(8.dp),
             )
+            .focusRequester(focusRequester)
             .onFocusChanged { focused = it.isFocused }
+            .onKeyEvent { event ->
+                if (
+                    event.type == KeyEventType.KeyUp &&
+                    (event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter)
+                ) {
+                    onClick()
+                    true
+                } else {
+                    false
+                }
+            }
             .focusable()
             .clickable(onClick = onClick),
     ) {
@@ -785,14 +813,27 @@ private fun DetailsPanel(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Button(
-            onClick = { onPlay(content.id) },
-            colors = ButtonDefaults.buttonColors(containerColor = colors.accent),
+        FocusableBox(
+            colors = colors,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
+            autoFocus = true,
+            onClick = { onPlay(content.id) },
         ) {
-            Text(text = content.primaryActionLabel(), color = colors.background, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = content.primaryActionLabel(),
+                    color = colors.background,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
         if (content.entitlement?.required == true) {
             Button(
