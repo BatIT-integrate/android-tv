@@ -37,9 +37,24 @@ keyAlias=universal-media-upload
 keyPassword=...
 ```
 
+Local helper:
+
+```bash
+./tools/create-upload-keystore.sh
+./tools/show-upload-key-fingerprint.sh
+```
+
+The helper creates ignored local files only. Back them up outside the repository.
+
 ## Gradle Work
 
-Додати `signingConfigs.release` і `buildTypes.release`.
+Status:
+
+- `signingConfigs.releaseUpload` читає local-only `signing.properties`, якщо файл існує.
+- `buildTypes.release` має R8/resource shrink і `proguard-rules.pro`.
+- Без `signing.properties` `bundleRelease` працює як smoke artifact для CI/local verification.
+- Із `signing.properties` `bundleRelease` створює upload-signed AAB.
+- Для Play upload треба створити upload key і local `signing.properties`.
 
 Acceptance criteria перед кодом:
 
@@ -62,5 +77,27 @@ Acceptance criteria перед кодом:
 ```bash
 ./gradlew clean testDebugUnitTest bundleRelease
 ```
+
+Release-style smoke with production placeholders:
+
+```bash
+./gradlew bundleRelease \
+  -PAPP_LINK_HOST=apps.example.com \
+  -PMANIFEST_URL=https://apps.example.com/universal-media/android-tv/stable/manifest.json
+```
+
+Current local smoke output:
+
+```text
+app/build/outputs/bundle/release/app-release.aab
+```
+
+Local upload key fingerprint from the generated key:
+
+```text
+SHA256: D8:42:5E:63:1D:46:81:F8:37:F4:A3:F1:7E:2B:05:9B:CC:5F:7B:11:B4:7E:04:60:1E:8A:4D:0D:8C:5A:65:EA
+```
+
+Important: Android App Links `assetlinks.json` must use the Play App Signing certificate fingerprint after the first Play upload, not necessarily the local upload key fingerprint.
 
 Після upload в Play Console треба перевірити generated APKs і supported devices.

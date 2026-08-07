@@ -1,0 +1,42 @@
+name: Android TV CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate bundled JSON
+        run: |
+          jq . app/src/main/assets/universal-showcase.manifest.json >/dev/null
+          jq . app/src/main/assets/river-city-public-media.manifest.json >/dev/null
+          jq . google-play-publication/templates/public/.well-known/assetlinks.json >/dev/null
+          jq . google-play-publication/templates/firebase.json >/dev/null
+
+      - name: Release input validation
+        run: ./tools/validate-release-inputs.sh
+
+      - name: Prepare manifest hosting package
+        run: ./tools/prepare-hosting-package.sh ci-smoke
+
+      - name: Unit tests and debug APK
+        run: ./gradlew testDebugUnitTest assembleDebug
+
+      - name: Release bundle smoke
+        run: ./gradlew bundleRelease -PAPP_LINK_HOST=apps.example.com -PMANIFEST_URL=https://apps.example.com/universal-media/android-tv/stable/manifest.json

@@ -16,6 +16,8 @@ sealed interface PortalUiState {
         val signedIn: Boolean = false,
         val cachedContentIds: Set<String> = emptySet(),
         val cacheInProgressContentIds: Set<String> = emptySet(),
+        val offlineCacheSizeBytes: Long = 0L,
+        val offlineCacheQuotaBytes: Long = 0L,
     ) : PortalUiState
 
     data class Error(val message: String) : PortalUiState
@@ -44,6 +46,7 @@ sealed interface PortalAction {
     data object SearchClear : PortalAction
     data object SignInDemo : PortalAction
     data object SignOut : PortalAction
+    data object DeleteAllCachedContent : PortalAction
     data object ClosePlayer : PortalAction
     data object Back : PortalAction
 }

@@ -1,5 +1,7 @@
 .gradle/
 build/
 local.properties
+signing.properties
+keystore/
 *.iml
 app/build/

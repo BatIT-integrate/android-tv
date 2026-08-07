@@ -86,6 +86,39 @@ Result:
 - default debug build passes after captions/DRM/offline cache/auth/search/shortcut adapters;
 - release-style manifest placeholders for `APP_LINK_HOST` pass Android manifest processing.
 
+Release readiness automation check:
+
+```bash
+./tools/validate-release-inputs.sh
+./tools/prepare-hosting-package.sh local-smoke
+./gradlew testDebugUnitTest assembleDebug bundleRelease -PAPP_LINK_HOST=apps.example.com -PMANIFEST_URL=https://apps.example.com/universal-media/android-tv/stable/manifest.json
+```
+
+Result:
+
+- release input validation: passed;
+- manifest hosting package generated at `build/manifest-hosting-package`;
+- debug tests/build: passed;
+- release AAB smoke: passed;
+- local AAB path: `app/build/outputs/bundle/release/app-release.aab`;
+- release risk: R8 emitted Kotlin metadata compatibility warnings but did not fail the build.
+
+Local upload signing check:
+
+```bash
+./tools/create-upload-keystore.sh
+./tools/validate-release-inputs.sh
+./gradlew bundleRelease -PAPP_LINK_HOST=apps.example.com -PMANIFEST_URL=https://apps.example.com/universal-media/android-tv/stable/manifest.json
+./tools/show-upload-key-fingerprint.sh
+```
+
+Result:
+
+- local-only `signing.properties` and `keystore/release-upload-key.jks` created;
+- upload-signed `app-release.aab` generated;
+- local upload key SHA-256: `D8:42:5E:63:1D:46:81:F8:37:F4:A3:F1:7E:2B:05:9B:CC:5F:7B:11:B4:7E:04:60:1E:8A:4D:0D:8C:5A:65:EA`;
+- `signing.properties` and `keystore/` are ignored by git.
+
 Notes:
 
 - Phone screenshot is only a smoke-test proxy. Android TV / Google TV verification still needs a TV-class emulator/device.

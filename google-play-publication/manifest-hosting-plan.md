@@ -34,6 +34,20 @@ Starter template already exists in:
 google-play-publication/templates/public/
 ```
 
+Local package generator:
+
+```bash
+./tools/prepare-hosting-package.sh <publishVersion>
+```
+
+Output:
+
+```text
+build/manifest-hosting-package/
+```
+
+This package can be uploaded to Cloudflare Pages, Firebase Hosting or another static host after replacing `assetlinks.json` fingerprint.
+
 ## Publish Flow
 
 ```text

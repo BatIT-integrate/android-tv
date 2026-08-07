@@ -114,6 +114,9 @@ private fun ReadyPortal(
                         cached = state.selectedContent.id in state.cachedContentIds,
                         cacheInProgress = state.selectedContent.id in state.cacheInProgressContentIds,
                         signedIn = state.signedIn,
+                        offlineCacheSizeBytes = state.offlineCacheSizeBytes,
+                        offlineCacheQuotaBytes = state.offlineCacheQuotaBytes,
+                        onDeleteAllCache = { onAction(PortalAction.DeleteAllCachedContent) },
                         compact = true,
                         modifier = Modifier.align(Alignment.Center),
                     )
@@ -136,6 +139,9 @@ private fun ReadyPortal(
                             cached = state.selectedContent.id in state.cachedContentIds,
                             cacheInProgress = state.selectedContent.id in state.cacheInProgressContentIds,
                             signedIn = state.signedIn,
+                            offlineCacheSizeBytes = state.offlineCacheSizeBytes,
+                            offlineCacheQuotaBytes = state.offlineCacheQuotaBytes,
+                            onDeleteAllCache = { onAction(PortalAction.DeleteAllCachedContent) },
                             compact = false,
                             modifier = Modifier.align(Alignment.CenterEnd),
                         )
@@ -723,6 +729,9 @@ private fun DetailsPanel(
     cached: Boolean,
     cacheInProgress: Boolean,
     signedIn: Boolean,
+    offlineCacheSizeBytes: Long,
+    offlineCacheQuotaBytes: Long,
+    onDeleteAllCache: () -> Unit,
     compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -767,6 +776,15 @@ private fun DetailsPanel(
             overflow = TextOverflow.Ellipsis,
         )
         ContentBadges(content, colors, cached, signedIn)
+        if (offlineCacheQuotaBytes > 0L) {
+            Text(
+                text = "Offline cache: ${offlineCacheSizeBytes.toSizeLabel()} / ${offlineCacheQuotaBytes.toSizeLabel()}",
+                color = colors.mutedText,
+                fontSize = 13.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Button(
             onClick = { onPlay(content.id) },
             colors = ButtonDefaults.buttonColors(containerColor = colors.accent),
@@ -802,6 +820,17 @@ private fun DetailsPanel(
                     else -> "Save Offline"
                 }
                 Text(text = label, color = colors.background, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        if (offlineCacheSizeBytes > 0L) {
+            Button(
+                onClick = onDeleteAllCache,
+                colors = ButtonDefaults.buttonColors(containerColor = colors.surface),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
+            ) {
+                Text(text = "Clear Offline Cache", color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (errorMessage != null) {
@@ -945,4 +974,13 @@ private fun ManifestContentItem.primaryActionLabel(): String =
 private fun ManifestContentItem.isCacheableForUi(): Boolean {
     val playback = playback ?: return false
     return !playback.isLive && playback.streamFormat in setOf(StreamFormat.Mp4, StreamFormat.Hls, StreamFormat.Dash)
+}
+
+private fun Long.toSizeLabel(): String {
+    val mb = this / (1024.0 * 1024.0)
+    return if (mb >= 1024.0) {
+        "%.1f GB".format(mb / 1024.0)
+    } else {
+        "%.0f MB".format(mb)
+    }
 }

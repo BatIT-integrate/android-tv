@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -23,6 +25,38 @@ android {
         buildConfigField("String", "MANIFEST_URL", "\"$manifestUrl\"")
         buildConfigField("String", "ASSET_MANIFEST", "\"$assetManifest\"")
         manifestPlaceholders["APP_LINK_HOST"] = appLinkHost
+    }
+
+    val signingPropertiesFile = rootProject.file("signing.properties")
+    val signingProperties = Properties().apply {
+        if (signingPropertiesFile.exists()) {
+            signingPropertiesFile.inputStream().use { load(it) }
+        }
+    }
+
+    signingConfigs {
+        create("releaseUpload") {
+            if (signingPropertiesFile.exists()) {
+                storeFile = rootProject.file(signingProperties.getProperty("storeFile"))
+                storePassword = signingProperties.getProperty("storePassword")
+                keyAlias = signingProperties.getProperty("keyAlias")
+                keyPassword = signingProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            if (signingPropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("releaseUpload")
+            }
+        }
     }
 
     buildFeatures {

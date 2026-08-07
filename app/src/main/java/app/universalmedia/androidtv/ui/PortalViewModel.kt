@@ -45,6 +45,8 @@ class PortalViewModel(
                         currentScreen = manifest.homeScreen(),
                         signedIn = entitlementStore.isSignedIn(),
                         cachedContentIds = manifest.cachedContentIds(),
+                        offlineCacheSizeBytes = offlineCacheStore.summary().sizeBytes,
+                        offlineCacheQuotaBytes = offlineCacheStore.summary().quotaBytes,
                     )
                     sendTelemetry(
                         TelemetryEvent.appEvent(manifest, event = "screen_view", screenId = manifest.homeScreen().id),
@@ -116,6 +118,8 @@ class PortalViewModel(
                 ready.copy(
                     cachedContentIds = ready.cachedContentIds - action.contentId,
                     cacheInProgressContentIds = ready.cacheInProgressContentIds - action.contentId,
+                    offlineCacheSizeBytes = offlineCacheStore.summary().sizeBytes,
+                    offlineCacheQuotaBytes = offlineCacheStore.summary().quotaBytes,
                     errorMessage = null,
                 )
             }
@@ -207,6 +211,17 @@ class PortalViewModel(
                 ready.copy(signedIn = false, errorMessage = "Demo auth вимкнено.")
             }
 
+            PortalAction.DeleteAllCachedContent -> {
+                offlineCacheStore.deleteAll()
+                ready.copy(
+                    cachedContentIds = emptySet(),
+                    cacheInProgressContentIds = emptySet(),
+                    offlineCacheSizeBytes = offlineCacheStore.summary().sizeBytes,
+                    offlineCacheQuotaBytes = offlineCacheStore.summary().quotaBytes,
+                    errorMessage = "Offline cache очищено.",
+                )
+            }
+
             PortalAction.ClosePlayer -> ready.copy(isPlayerOpen = false)
             PortalAction.Back -> when {
                 ready.isPlayerOpen -> ready.copy(isPlayerOpen = false)
@@ -247,6 +262,8 @@ class PortalViewModel(
                     _uiState.value = current.copy(
                         cachedContentIds = current.cachedContentIds + content.id,
                         cacheInProgressContentIds = current.cacheInProgressContentIds - content.id,
+                        offlineCacheSizeBytes = offlineCacheStore.summary().sizeBytes,
+                        offlineCacheQuotaBytes = offlineCacheStore.summary().quotaBytes,
                         errorMessage = "Offline cache готовий: ${content.title}",
                     )
                 }

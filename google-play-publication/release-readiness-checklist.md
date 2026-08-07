@@ -10,24 +10,28 @@
 
 ## 2. Build Artifact
 
-- [ ] Додати release signing config без secrets у git.
-- [ ] Увімкнути release minify/shrink policy після smoke перевірки.
-- [ ] Зібрати signed Android App Bundle: `app-release.aab`.
+- [x] Додати release signing config без secrets у git.
+- [x] Увімкнути release minify/shrink policy після smoke перевірки.
+- [x] Зібрати Android App Bundle smoke artifact: `app-release.aab`.
+- [ ] Зібрати Play upload-signed Android App Bundle із real upload key.
 - [ ] Перевірити versionCode/versionName.
 - [ ] Перевірити generated APKs у Play Console після upload.
 
 ## 3. Runtime Endpoint
 
 - [ ] Обрати production manifest host.
-- [ ] Опублікувати HTTPS stable manifest URL.
-- [ ] Додати release URL через `-PMANIFEST_URL=...`.
+- [x] Додати template для HTTPS stable manifest URL.
+- [x] Додати release URL через `-PMANIFEST_URL=...`.
+- [x] Додати local hosting package generator.
+- [ ] Опублікувати HTTPS stable manifest URL на реальному домені.
 - [ ] Додати rollback strategy: stable pointer + versioned releases.
 - [ ] Додати cache headers: короткий `max-age`, `ETag` або checksum.
 - [ ] Перевірити fallback behavior, якщо endpoint недоступний.
 
 ## 4. Deep Links
 
-- [ ] Додати HTTPS App Links intent filter з `android:autoVerify="true"`.
+- [x] Додати HTTPS App Links intent filter з `android:autoVerify="true"`.
+- [x] Додати template `/.well-known/assetlinks.json`.
 - [ ] Опублікувати `/.well-known/assetlinks.json`.
 - [ ] Додати SHA-256 fingerprint із Play App Signing certificate.
 - [ ] Перевірити App Links на device/emulator.

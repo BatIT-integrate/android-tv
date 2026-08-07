@@ -29,6 +29,22 @@ cd android-tv-applet
 ./gradlew test assembleDebug
 ```
 
+Release readiness smoke:
+
+```bash
+./tools/validate-release-inputs.sh
+./tools/prepare-hosting-package.sh local-smoke
+./gradlew testDebugUnitTest assembleDebug bundleRelease \
+  -PAPP_LINK_HOST=apps.example.com \
+  -PMANIFEST_URL=https://apps.example.com/universal-media/android-tv/stable/manifest.json
+```
+
+Release AAB smoke artifact:
+
+```text
+app/build/outputs/bundle/release/app-release.aab
+```
+
 ## Android Studio
 
 У Android Studio відкрий папку:
