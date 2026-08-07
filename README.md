@@ -45,6 +45,14 @@ Release AAB smoke artifact:
 app/build/outputs/bundle/release/app-release.aab
 ```
 
+GitHub Actions workflow template:
+
+```text
+google-play-publication/templates/github-actions/android-ci.yml
+```
+
+Move it to `.github/workflows/android-ci.yml` only when the GitHub token has `workflow` scope.
+
 ## Android Studio
 
 У Android Studio відкрий папку:

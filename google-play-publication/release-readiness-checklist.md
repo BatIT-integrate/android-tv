@@ -66,6 +66,11 @@
 - [ ] Після internal pass перейти в Closed testing.
 - [ ] Production rollout робити staged, не 100% одразу.
 
+## 8. CI
+
+- [x] Додати GitHub Actions workflow template.
+- [ ] Активувати workflow у `.github/workflows/android-ci.yml` після GitHub token/login з `workflow` scope.
+
 ## Release Gate
 
 Public production release дозволений тільки коли:
