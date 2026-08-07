@@ -110,6 +110,10 @@ data class ManifestContentItem(
     val posterUrl: String? = null,
     val backgroundUrl: String? = null,
     val playback: ContentPlayback? = null,
+    val captions: List<CaptionTrack> = emptyList(),
+    val drm: DrmConfig? = null,
+    val entitlement: EntitlementConfig? = null,
+    val appShortcut: AppShortcutConfig? = null,
     val tags: List<String> = emptyList(),
 )
 
@@ -118,6 +122,36 @@ data class ContentPlayback(
     val url: String,
     val streamFormat: StreamFormat,
     val isLive: Boolean = false,
+)
+
+@Serializable
+data class CaptionTrack(
+    val url: String,
+    val language: String,
+    val label: String? = null,
+    val mimeType: String = "text/vtt",
+)
+
+@Serializable
+data class DrmConfig(
+    val scheme: String,
+    val licenseUrl: String,
+    val requestHeaders: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+data class EntitlementConfig(
+    val required: Boolean = false,
+    val authRequired: Boolean = false,
+    val productId: String? = null,
+    val reason: String? = null,
+)
+
+@Serializable
+data class AppShortcutConfig(
+    val packageName: String? = null,
+    val deepLinkUrl: String? = null,
+    val webUrl: String? = null,
 )
 
 @Serializable
@@ -162,4 +196,8 @@ data class ManifestCapabilities(
     val captions: Boolean = false,
     val drm: Boolean = false,
     val livePlayback: Boolean = false,
+    val offlineCache: Boolean = false,
+    val auth: Boolean = false,
+    val iap: Boolean = false,
+    val appShortcuts: Boolean = false,
 )

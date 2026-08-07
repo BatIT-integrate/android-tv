@@ -10,7 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import app.universalmedia.androidtv.data.AppDeepLinkParser
+import app.universalmedia.androidtv.data.EntitlementStore
 import app.universalmedia.androidtv.data.ManifestRepository
+import app.universalmedia.androidtv.data.OfflineCacheStore
+import app.universalmedia.androidtv.data.PlatformNavigator
 import app.universalmedia.androidtv.data.ResumeStore
 import app.universalmedia.androidtv.data.TelemetryClient
 import app.universalmedia.androidtv.ui.PortalAction
@@ -23,6 +26,9 @@ class MainActivity : ComponentActivity() {
             ManifestRepository(applicationContext),
             TelemetryClient(),
             ResumeStore(applicationContext),
+            OfflineCacheStore(applicationContext),
+            EntitlementStore(applicationContext),
+            PlatformNavigator(applicationContext),
         )
     }
 
@@ -42,6 +48,7 @@ class MainActivity : ComponentActivity() {
                 state = state,
                 onAction = viewModel::onAction,
                 getResumePositionMs = viewModel::resumePositionMs,
+                getCachedPlaybackUrl = viewModel::cachedPlaybackUrl,
             )
         }
         handleDeepLink(intent?.dataString)
@@ -62,9 +69,19 @@ private class PortalViewModelFactory(
     private val repository: ManifestRepository,
     private val telemetryClient: TelemetryClient,
     private val resumeStore: ResumeStore,
+    private val offlineCacheStore: OfflineCacheStore,
+    private val entitlementStore: EntitlementStore,
+    private val platformNavigator: PlatformNavigator,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return PortalViewModel(repository, telemetryClient, resumeStore) as T
+        return PortalViewModel(
+            repository,
+            telemetryClient,
+            resumeStore,
+            offlineCacheStore,
+            entitlementStore,
+            platformNavigator,
+        ) as T
     }
 }

@@ -41,6 +41,12 @@ Route parsing має підтримати HTTPS path:
 /play/<contentId> -> autoplay
 ```
 
+Gradle build property:
+
+```bash
+./gradlew bundleRelease -PAPP_LINK_HOST="apps.example.com"
+```
+
 ## assetlinks.json Template
 
 Публікувати за адресою:

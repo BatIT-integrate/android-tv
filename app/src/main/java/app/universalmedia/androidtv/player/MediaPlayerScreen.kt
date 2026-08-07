@@ -1,5 +1,6 @@
 package app.universalmedia.androidtv.player
 
+import android.net.Uri
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.annotation.OptIn
@@ -19,9 +20,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
@@ -33,6 +36,7 @@ import kotlinx.coroutines.delay
 fun MediaPlayerScreen(
     content: ManifestContentItem,
     initialPositionMs: Long,
+    cachedPlaybackUrl: String?,
     onProgress: (positionMs: Long, durationMs: Long, streamFormat: String) -> Unit,
     onComplete: (durationMs: Long, streamFormat: String) -> Unit,
     onError: (message: String, streamFormat: String) -> Unit,
@@ -51,7 +55,7 @@ fun MediaPlayerScreen(
 
     VideoPlayer(
         content = content,
-        url = playback.url,
+        url = cachedPlaybackUrl ?: playback.url,
         streamFormat = playback.streamFormat.name.lowercase(),
         initialPositionMs = initialPositionMs,
         onProgress = onProgress,
@@ -76,7 +80,7 @@ private fun VideoPlayer(
     val context = LocalContext.current
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(url))
+            setMediaItem(content.toMediaItem(url))
             prepare()
             if (initialPositionMs > 0L) seekTo(initialPositionMs)
             playWhenReady = true
@@ -137,6 +141,51 @@ private fun VideoPlayer(
         },
     )
 }
+
+private fun ManifestContentItem.toMediaItem(url: String): MediaItem {
+    val builder = MediaItem.Builder()
+        .setUri(url)
+        .setMediaId(id)
+
+    if (captions.isNotEmpty()) {
+        builder.setSubtitleConfigurations(
+            captions.map { caption ->
+                MediaItem.SubtitleConfiguration.Builder(Uri.parse(caption.url))
+                    .setMimeType(caption.mimeType.toMedia3MimeType())
+                    .setLanguage(caption.language)
+                    .setLabel(caption.label ?: caption.language)
+                    .build()
+            },
+        )
+    }
+
+    drm?.toUuid()?.let { uuid ->
+        builder.setDrmConfiguration(
+            MediaItem.DrmConfiguration.Builder(uuid)
+                .setLicenseUri(drm.licenseUrl)
+                .setLicenseRequestHeaders(drm.requestHeaders)
+                .build(),
+        )
+    }
+
+    return builder.build()
+}
+
+private fun String.toMedia3MimeType(): String =
+    when (lowercase()) {
+        "text/vtt", "vtt", "webvtt" -> MimeTypes.TEXT_VTT
+        "application/ttml+xml", "ttml" -> MimeTypes.APPLICATION_TTML
+        "application/x-subrip", "srt" -> MimeTypes.APPLICATION_SUBRIP
+        else -> this
+    }
+
+private fun app.universalmedia.androidtv.model.DrmConfig.toUuid() =
+    when (scheme.lowercase()) {
+        "widevine", "com.widevine.alpha" -> C.WIDEVINE_UUID
+        "playready", "com.microsoft.playready" -> C.PLAYREADY_UUID
+        "clearkey", "org.w3.clearkey" -> C.CLEARKEY_UUID
+        else -> null
+    }
 
 @Composable
 private fun ExternalPlaybackMessage(

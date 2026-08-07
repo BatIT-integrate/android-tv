@@ -24,14 +24,30 @@
 - repeated install/run на фізичному USB-телефоні не дає `FATAL EXCEPTION` у короткому `logcat`;
 - `./gradlew testDebugUnitTest assembleDebug` проходить.
 
+## Runtime v0.3
+
+Аплет вважається готовим для Play internal testing hardening, якщо:
+
+- content item може оголошувати `captions[]`, і direct Media3 playback передає subtitle tracks у player;
+- content item може оголошувати `drm`, і runtime будує Media3 DRM configuration без secrets у APK або manifest examples;
+- direct `mp4`, `hls`, `dash` items можна зберегти в app-specific offline cache;
+- якщо direct item має cached file, playback використовує локальний file URI;
+- cached item можна видалити;
+- gated content із `entitlement.required=true` не запускає playback без локального auth/unlock state;
+- auth/unlock state є app-local development gate, а не production OAuth/Billing substitute;
+- subscription/IAP blocks показують product id і action для unlock gate;
+- search keyboard змінює query state, а `searchResults` фільтрує content за title/tags/description;
+- YouTube/external playback відкривається platform intent policy, якщо device має handler;
+- `appShortcut` відкриває declared package/deep link/web URL через platform intent policy;
+- якщо external handler недоступний, UI показує зрозумілу помилку без crash;
+- custom scheme і HTTPS-style deep links парсяться unit test-ами;
+- `./gradlew testDebugUnitTest assembleDebug` проходить після нових adapters.
+
 ## Non-goals
 
-- DRM license flow;
-- platform IAP/subscription enforcement;
-- captions selection UI;
-- offline cache;
 - signed release build;
-- YouTube native SDK integration.
-- повна search keyboard логіка;
-- platform subscription/IAP purchase flow;
-- external app launch policy для `appShortcut`.
+- production OAuth provider;
+- real Google Play Billing purchase flow без Play Console products;
+- DRM license server secrets або auth headers у manifest;
+- YouTube native SDK integration, якщо офіційний/дозволений SDK для Android TV не вибраний окремим ADR;
+- offline cache quota/eviction policy beyond app-specific manual cache.

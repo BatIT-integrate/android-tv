@@ -34,6 +34,15 @@
                 <data android:scheme="universalmedia" android:host="open" />
                 <data android:scheme="universalmedia" android:host="play" />
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" android:host="${APP_LINK_HOST}" android:pathPrefix="/watch" />
+                <data android:scheme="https" android:host="${APP_LINK_HOST}" android:pathPrefix="/play" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

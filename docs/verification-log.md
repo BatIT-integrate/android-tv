@@ -71,6 +71,21 @@ Alternate fixture check:
 
 Result: passed.
 
+Runtime hardening check:
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+./gradlew assembleDebug -PAPP_LINK_HOST=apps.example.com -PMANIFEST_URL=https://apps.example.com/universal-media/android-tv/stable/manifest.json
+./gradlew assembleDebug
+```
+
+Result:
+
+- manifest model parses captions, DRM, entitlement, appShortcut and new capabilities;
+- HTTPS App Links parser tests pass for `/watch/<contentId>` and `/play/<contentId>`;
+- default debug build passes after captions/DRM/offline cache/auth/search/shortcut adapters;
+- release-style manifest placeholders for `APP_LINK_HOST` pass Android manifest processing.
+
 Notes:
 
 - Phone screenshot is only a smoke-test proxy. Android TV / Google TV verification still needs a TV-class emulator/device.

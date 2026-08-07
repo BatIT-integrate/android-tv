@@ -29,4 +29,15 @@ class AppDeepLinkParserTest {
         assertNull(AppDeepLinkParser.parse("https://example.com/open?contentId=demo-hls"))
         assertNull(AppDeepLinkParser.parse("universalmedia://open"))
     }
+
+    @Test
+    fun parsesHttpsWatchAndPlayLinks() {
+        val watch = AppDeepLinkParser.parse("https://apps.example.com/watch/demo-hls")
+        val play = AppDeepLinkParser.parse("https://apps.example.com/play/demo-hls")
+
+        assertEquals("demo-hls", watch?.contentId)
+        assertFalse(watch?.autoPlay ?: true)
+        assertEquals("demo-hls", play?.contentId)
+        assertTrue(play?.autoPlay ?: false)
+    }
 }

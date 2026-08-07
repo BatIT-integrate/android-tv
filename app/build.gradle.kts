@@ -19,8 +19,10 @@ android {
 
         val manifestUrl = providers.gradleProperty("MANIFEST_URL").orElse("").get()
         val assetManifest = providers.gradleProperty("ASSET_MANIFEST").orElse("universal-showcase.manifest.json").get()
+        val appLinkHost = providers.gradleProperty("APP_LINK_HOST").orElse("apps.example.com").get()
         buildConfigField("String", "MANIFEST_URL", "\"$manifestUrl\"")
         buildConfigField("String", "ASSET_MANIFEST", "\"$assetManifest\"")
+        manifestPlaceholders["APP_LINK_HOST"] = appLinkHost
     }
 
     buildFeatures {

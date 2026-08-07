@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import app.universalmedia.androidtv.model.ManifestBlock
 import app.universalmedia.androidtv.model.ManifestContentItem
 import app.universalmedia.androidtv.model.ManifestTab
+import app.universalmedia.androidtv.model.StreamFormat
 import app.universalmedia.androidtv.model.UniversalManifest
 import app.universalmedia.androidtv.player.MediaPlayerScreen
 import coil3.compose.AsyncImage
@@ -57,12 +58,13 @@ fun PortalScreen(
     state: PortalUiState,
     onAction: (PortalAction) -> Unit,
     getResumePositionMs: (appId: String, contentId: String) -> Long,
+    getCachedPlaybackUrl: (contentId: String) -> String?,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
         PortalUiState.Loading -> LoadingScreen(modifier)
         is PortalUiState.Error -> ErrorScreen(state.message, modifier)
-        is PortalUiState.Ready -> ReadyPortal(state, onAction, getResumePositionMs, modifier)
+        is PortalUiState.Ready -> ReadyPortal(state, onAction, getResumePositionMs, getCachedPlaybackUrl, modifier)
     }
 }
 
@@ -71,6 +73,7 @@ private fun ReadyPortal(
     state: PortalUiState.Ready,
     onAction: (PortalAction) -> Unit,
     getResumePositionMs: (appId: String, contentId: String) -> Long,
+    getCachedPlaybackUrl: (contentId: String) -> String?,
     modifier: Modifier = Modifier,
 ) {
     val colors = state.manifest.theme.colors.toPortalColors()
@@ -85,6 +88,7 @@ private fun ReadyPortal(
             MediaPlayerScreen(
                 content = selectedContent,
                 initialPositionMs = getResumePositionMs(state.manifest.app.id, selectedContent.id),
+                cachedPlaybackUrl = getCachedPlaybackUrl(selectedContent.id),
                 onProgress = { positionMs, durationMs, streamFormat ->
                     onAction(PortalAction.PlaybackProgress(selectedContent.id, positionMs, durationMs, streamFormat))
                 },
@@ -97,13 +101,19 @@ private fun ReadyPortal(
             )
         } else if (compact) {
             Box(modifier = Modifier.fillMaxSize()) {
-                HomeContent(state.manifest, state.currentScreen, colors, onAction, compact)
+                HomeContent(state.manifest, state.currentScreen, colors, state.searchQuery, onAction, compact)
                 if (state.selectedContent != null) {
                     DetailsPanel(
                         content = state.selectedContent,
                         colors = colors,
                         errorMessage = state.errorMessage,
                         onPlay = { onAction(PortalAction.Play(it)) },
+                        onCache = { onAction(PortalAction.CacheContent(it)) },
+                        onDeleteCache = { onAction(PortalAction.DeleteCachedContent(it)) },
+                        onUnlock = { onAction(PortalAction.UnlockContent(it)) },
+                        cached = state.selectedContent.id in state.cachedContentIds,
+                        cacheInProgress = state.selectedContent.id in state.cacheInProgressContentIds,
+                        signedIn = state.signedIn,
                         compact = true,
                         modifier = Modifier.align(Alignment.Center),
                     )
@@ -113,13 +123,19 @@ private fun ReadyPortal(
             Row(modifier = Modifier.fillMaxSize()) {
                 SideNav(state.manifest, state.currentScreen.id, colors, onAction)
                 Box(modifier = Modifier.weight(1f)) {
-                    HomeContent(state.manifest, state.currentScreen, colors, onAction, compact = false)
+                    HomeContent(state.manifest, state.currentScreen, colors, state.searchQuery, onAction, compact = false)
                     if (state.selectedContent != null) {
                         DetailsPanel(
                             content = state.selectedContent,
                             colors = colors,
                             errorMessage = state.errorMessage,
                             onPlay = { onAction(PortalAction.Play(it)) },
+                            onCache = { onAction(PortalAction.CacheContent(it)) },
+                            onDeleteCache = { onAction(PortalAction.DeleteCachedContent(it)) },
+                            onUnlock = { onAction(PortalAction.UnlockContent(it)) },
+                            cached = state.selectedContent.id in state.cachedContentIds,
+                            cacheInProgress = state.selectedContent.id in state.cacheInProgressContentIds,
+                            signedIn = state.signedIn,
                             compact = false,
                             modifier = Modifier.align(Alignment.CenterEnd),
                         )
@@ -201,6 +217,7 @@ private fun HomeContent(
     manifest: UniversalManifest,
     screen: app.universalmedia.androidtv.model.ManifestScreen,
     colors: PortalColors,
+    searchQuery: String,
     onAction: (PortalAction) -> Unit,
     compact: Boolean,
 ) {
@@ -242,9 +259,9 @@ private fun HomeContent(
                     "hero" -> HeroBlock(block, manifest, colors, onAction, compact)
                     "liveGuide" -> LiveGuideBlock(block, manifest, colors, onAction, compact)
                     "grid", "promoMosaic" -> GridBlock(block, manifest, colors, onAction, compact)
-                    "searchKeyboard" -> SearchKeyboardBlock(block, colors, compact)
+                    "searchKeyboard" -> SearchKeyboardBlock(block, colors, searchQuery, onAction, compact)
                     "bundleOffer" -> BundleOfferBlock(block, manifest, colors, onAction, compact)
-                    else -> RailBlock(block, manifest, colors, onAction, compact)
+                    else -> RailBlock(block, manifest, colors, searchQuery, onAction, compact)
                 }
             }
         }
@@ -443,9 +460,11 @@ private fun GridBlock(
 private fun SearchKeyboardBlock(
     block: ManifestBlock,
     colors: PortalColors,
+    searchQuery: String,
+    onAction: (PortalAction) -> Unit,
     compact: Boolean,
 ) {
-    val keys = listOf("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L")
+    val keys = listOf("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "Back", "Clear")
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = block.displayTitle(),
@@ -453,12 +472,28 @@ private fun SearchKeyboardBlock(
             fontSize = if (compact) 20.sp else 22.sp,
             fontWeight = FontWeight.SemiBold,
         )
+        Text(
+            text = if (searchQuery.isBlank()) "Search query: ..." else "Search query: $searchQuery",
+            color = colors.mutedText,
+            fontSize = if (compact) 14.sp else 16.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(keys, key = { it }) { key ->
                 FocusableBox(
                     colors = colors,
-                    modifier = Modifier.size(if (compact) 46.dp else 54.dp),
-                    onClick = {},
+                    modifier = Modifier.size(
+                        width = if (key.length > 1) if (compact) 72.dp else 86.dp else if (compact) 46.dp else 54.dp,
+                        height = if (compact) 46.dp else 54.dp,
+                    ),
+                    onClick = {
+                        when (key) {
+                            "Back" -> onAction(PortalAction.SearchBackspace)
+                            "Clear" -> onAction(PortalAction.SearchClear)
+                            else -> onAction(PortalAction.SearchAppend(key))
+                        }
+                    },
                 ) {
                     Box(
                         modifier = Modifier
@@ -548,12 +583,14 @@ private fun RailBlock(
     block: ManifestBlock,
     manifest: UniversalManifest,
     colors: PortalColors,
+    searchQuery: String,
     onAction: (PortalAction) -> Unit,
     compact: Boolean,
 ) {
     val items = block.contentItems(manifest)
+        .filter { block.type != "searchResults" || it.matchesSearch(searchQuery) }
     if (items.isEmpty()) {
-        UnsupportedBlock(block, colors)
+        EmptyBlock(block, colors, if (block.type == "searchResults") "Немає результатів для \"$searchQuery\"." else null)
         return
     }
 
@@ -680,6 +717,12 @@ private fun DetailsPanel(
     colors: PortalColors,
     errorMessage: String?,
     onPlay: (String) -> Unit,
+    onCache: (String) -> Unit,
+    onDeleteCache: (String) -> Unit,
+    onUnlock: (String) -> Unit,
+    cached: Boolean,
+    cacheInProgress: Boolean,
+    signedIn: Boolean,
     compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -723,6 +766,7 @@ private fun DetailsPanel(
             maxLines = 8,
             overflow = TextOverflow.Ellipsis,
         )
+        ContentBadges(content, colors, cached, signedIn)
         Button(
             onClick = { onPlay(content.id) },
             colors = ButtonDefaults.buttonColors(containerColor = colors.accent),
@@ -730,10 +774,71 @@ private fun DetailsPanel(
                 .fillMaxWidth()
                 .height(52.dp),
         ) {
-            Text(text = "Play", color = colors.background, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(text = content.primaryActionLabel(), color = colors.background, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        }
+        if (content.entitlement?.required == true) {
+            Button(
+                onClick = { onUnlock(content.id) },
+                colors = ButtonDefaults.buttonColors(containerColor = colors.focus),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+            ) {
+                Text(text = "Unlock / Sign In", color = colors.background, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        if (content.isCacheableForUi()) {
+            Button(
+                onClick = { if (cached) onDeleteCache(content.id) else onCache(content.id) },
+                enabled = !cacheInProgress,
+                colors = ButtonDefaults.buttonColors(containerColor = if (cached) colors.focus else colors.accent),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+            ) {
+                val label = when {
+                    cacheInProgress -> "Caching..."
+                    cached -> "Delete Offline Copy"
+                    else -> "Save Offline"
+                }
+                Text(text = label, color = colors.background, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
         }
         if (errorMessage != null) {
             Text(text = errorMessage, color = colors.focus, fontSize = 14.sp)
+        }
+    }
+}
+
+@Composable
+private fun ContentBadges(
+    content: ManifestContentItem,
+    colors: PortalColors,
+    cached: Boolean,
+    signedIn: Boolean,
+) {
+    val badges = buildList {
+        content.playback?.streamFormat?.name?.uppercase()?.let { add(it) }
+        if (content.captions.isNotEmpty()) add("CAPTIONS ${content.captions.size}")
+        if (content.drm != null) add("DRM ${content.drm.scheme.uppercase()}")
+        if (content.entitlement?.required == true) {
+            add(if (signedIn) "ACCESS CHECK" else "LOCKED")
+        }
+        if (cached) add("OFFLINE")
+    }
+    if (badges.isEmpty()) return
+
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(badges, key = { it }) { badge ->
+            Text(
+                text = badge,
+                color = colors.background,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .background(colors.focus, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
+            )
         }
     }
 }
@@ -784,6 +889,33 @@ private fun ManifestBlock.displayTitle(): String =
 private fun ManifestBlock.contentItems(manifest: UniversalManifest): List<ManifestContentItem> =
     contentIds.mapNotNull { id -> manifest.content.firstOrNull { it.id == id } }
 
+@Composable
+private fun EmptyBlock(
+    block: ManifestBlock,
+    colors: PortalColors,
+    message: String?,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surface)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = block.displayTitle(),
+            color = colors.text,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            text = message ?: "Цей block поки не має content items.",
+            color = colors.mutedText,
+            fontSize = 14.sp,
+        )
+    }
+}
+
 private fun ManifestContentItem.cardTitle(block: ManifestBlock): String =
     when {
         type == "liveChannel" || playback?.isLive == true -> "LIVE  $title"
@@ -792,3 +924,25 @@ private fun ManifestContentItem.cardTitle(block: ManifestBlock): String =
         block.type == "bundleOffer" -> "PLAN  $title"
         else -> title
     }
+
+private fun ManifestContentItem.matchesSearch(searchQuery: String): Boolean {
+    if (searchQuery.isBlank()) return true
+    val query = searchQuery.trim().lowercase()
+    return title.lowercase().contains(query) ||
+        description.orEmpty().lowercase().contains(query) ||
+        tags.any { it.lowercase().contains(query) }
+}
+
+private fun ManifestContentItem.primaryActionLabel(): String =
+    when {
+        type == "appShortcut" -> "Open App"
+        playback?.streamFormat == StreamFormat.Youtube -> "Open YouTube"
+        playback?.streamFormat == StreamFormat.External -> "Open External"
+        playback?.streamFormat == StreamFormat.WebRtc -> "Show Adapter Status"
+        else -> "Play"
+    }
+
+private fun ManifestContentItem.isCacheableForUi(): Boolean {
+    val playback = playback ?: return false
+    return !playback.isLive && playback.streamFormat in setOf(StreamFormat.Mp4, StreamFormat.Hls, StreamFormat.Dash)
+}

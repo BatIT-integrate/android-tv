@@ -1,6 +1,8 @@
 package app.universalmedia.androidtv.data
 
+import java.net.URLDecoder
 import java.net.URI
+import java.nio.charset.StandardCharsets
 
 data class AppDeepLink(
     val contentId: String,
@@ -11,6 +13,8 @@ object AppDeepLinkParser {
     fun parse(rawUri: String?): AppDeepLink? {
         if (rawUri.isNullOrBlank()) return null
         val uri = runCatching { URI(rawUri) }.getOrNull() ?: return null
+
+        if (uri.scheme == "https") return parseHttps(uri)
         if (uri.scheme != "universalmedia") return null
 
         val action = uri.host.orEmpty()
@@ -24,13 +28,28 @@ object AppDeepLinkParser {
         }
     }
 
+    private fun parseHttps(uri: URI): AppDeepLink? {
+        val segments = uri.path.orEmpty().trim('/').split("/").filter { it.isNotBlank() }
+        if (segments.size < 2) return null
+        val action = segments[0]
+        val contentId = decode(segments[1]).takeIf { it.isNotBlank() } ?: return null
+        return when (action) {
+            "watch" -> AppDeepLink(contentId = contentId, autoPlay = false)
+            "play" -> AppDeepLink(contentId = contentId, autoPlay = true)
+            else -> null
+        }
+    }
+
     private fun parseQuery(rawQuery: String): Map<String, String> =
         rawQuery
             .split("&")
             .filter { it.contains("=") }
             .associate { part ->
                 val key = part.substringBefore("=")
-                val value = part.substringAfter("=")
+                val value = decode(part.substringAfter("="))
                 key to value
             }
+
+    private fun decode(value: String): String =
+        URLDecoder.decode(value, StandardCharsets.UTF_8.name())
 }

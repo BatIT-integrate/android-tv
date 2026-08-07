@@ -10,7 +10,12 @@
 - показує manifest-driven screens, tabs, branded hero, rails, live/app/search/subscription blocks і details screen;
 - підтримує D-pad focus для TV-пульта;
 - програє `mp4`, `hls` і `dash` через AndroidX Media3;
-- для `youtube` та `external` показує стан "зовнішній playback";
+- передає captions і DRM config у Media3 для direct playback, якщо manifest це описує;
+- для `youtube` та `external` використовує platform intent policy;
+- підтримує app-specific offline cache для direct `mp4`, `hls`, `dash`;
+- має development auth/unlock gate для gated content і subscription blocks;
+- має search query state для manifest-driven search screens;
+- підтримує app shortcut policy через package/deep link/web fallback;
 - зберігає локальну resume position для direct playback;
 - відправляє opt-in playback telemetry, якщо manifest має `analytics.enabled=true` і `eventEndpoint`;
 - підтримує custom deep links `universalmedia://open?contentId=...` і `universalmedia://play?contentId=...`;
@@ -48,6 +53,14 @@ D:\Project\Specification_Universal_Media_Portal\android-tv-applet
 ./gradlew assembleDebug -PASSET_MANIFEST=river-city-public-media.manifest.json
 ```
 
+Для release-style build із HTTPS manifest і App Links host:
+
+```bash
+./gradlew assembleDebug \
+  -PMANIFEST_URL="https://apps.example.com/universal-media/android-tv/stable/manifest.json" \
+  -PAPP_LINK_HOST="apps.example.com"
+```
+
 Default bundled manifest `universal-showcase.manifest.json` є "wide coverage" fixture: він покриває `showcaseHub`, `liveNowGuide`, `appLauncher`, `searchKeyboardResults`, `bundleOffer`, прямий playback, live stream, camera/WebRTC fallback, YouTube/external fallback і subscription/provider blocks.
 
 ## Runtime notes
@@ -76,6 +89,8 @@ On Windows from WSL, use the Windows SDK ADB when the phone is attached to Windo
 
 ## Межі MVP
 
-- Немає DRM, captions UI, offline cache, auth або IAP enforcement.
-- YouTube playback не емулюється нативним player-ом.
-- Search/subscription/app shortcut blocks у цьому runtime поки мають manifest-aware presentation або graceful fallback, але не повну платформну інтеграцію.
+- DRM потребує production license server policy; secrets не кладуться в APK або public manifest.
+- Google Play Billing purchase flow ще треба підключити до реальних Play Console products.
+- Production OAuth provider ще не підключений; поточний auth/unlock gate є runtime enforcement hook для тестів.
+- YouTube native SDK не доданий; поточна політика відкриває YouTube/external handler.
+- Offline cache поки manual app-specific cache без quota/eviction scheduler.
