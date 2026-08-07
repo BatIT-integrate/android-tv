@@ -1,0 +1,326 @@
+{
+  "schemaVersion": "0.1",
+  "app": {
+    "id": "universal-showcase-all-features",
+    "title": "Universal Showcase",
+    "version": "1.0.0",
+    "defaultLocale": "uk-UA",
+    "logoUrl": "https://placehold.co/512x512/071015/FFD166?text=US",
+    "splashUrl": "https://placehold.co/1920x1080/071015/FFD166?text=Universal+Showcase",
+    "support": {
+      "websiteUrl": "https://example.com/universal-showcase"
+    }
+  },
+  "theme": {
+    "colors": {
+      "background": "#071015",
+      "surface": "#13232B",
+      "text": "#F5F7F8",
+      "mutedText": "#AFC1C9",
+      "accent": "#28C7A8",
+      "focus": "#FFD166"
+    },
+    "posterAspectRatio": "16:9",
+    "typography": {
+      "fontFamily": "system"
+    },
+    "miniTheme": {
+      "id": "showcase-tv",
+      "name": "Showcase TV",
+      "density": "comfortable",
+      "radius": "soft",
+      "chrome": "broadcast",
+      "tileShadow": "subtle",
+      "safeArea": "tv",
+      "focusStyle": "ringScale",
+      "motionLevel": "standard",
+      "navigationModel": "spatial",
+      "initialFocus": "heroAction"
+    }
+  },
+  "navigation": {
+    "rootRoute": { "name": "home" },
+    "tabs": [
+      { "id": "home", "label": "Home", "route": { "name": "home", "params": { "screenId": "showcase-home" } } },
+      { "id": "live", "label": "Live", "route": { "name": "collection", "params": { "screenId": "showcase-live" } } },
+      { "id": "apps", "label": "Apps", "route": { "name": "collection", "params": { "screenId": "showcase-apps" } } },
+      { "id": "search", "label": "Search", "route": { "name": "search", "params": { "screenId": "showcase-search" } } },
+      { "id": "subscribe", "label": "Subscribe", "route": { "name": "subscription", "params": { "screenId": "showcase-subscription" } } }
+    ]
+  },
+  "screens": [
+    {
+      "id": "showcase-home",
+      "type": "home",
+      "title": "Showcase Home",
+      "layoutPreset": "showcaseHub",
+      "heroContentId": "showcase-feature",
+      "blocks": [
+        { "id": "hero", "type": "hero", "title": "Featured", "contentIds": ["showcase-feature"] },
+        { "id": "continue", "type": "continueWatching", "title": "Continue Watching", "contentIds": ["showcase-feature", "showcase-episode", "showcase-clip"] },
+        { "id": "live-now", "type": "liveGuide", "title": "Live Now", "contentIds": ["showcase-live-news", "showcase-camera", "showcase-live-weather"] },
+        { "id": "latest", "type": "rail", "title": "Latest Updates", "contentIds": ["showcase-feature", "showcase-episode", "showcase-clip", "showcase-photo"] },
+        { "id": "editorial", "type": "posterList", "title": "Editorial Picks", "contentIds": ["showcase-series", "showcase-playlist", "showcase-feature"] },
+        { "id": "service-map", "type": "embed", "title": "Service Map", "contentIds": [] }
+      ]
+    },
+    {
+      "id": "showcase-live",
+      "type": "collection",
+      "title": "Live",
+      "layoutPreset": "liveNowGuide",
+      "blocks": [
+        { "id": "live-guide", "type": "liveGuide", "title": "Channels", "contentIds": ["showcase-live-news", "showcase-camera", "showcase-live-weather"] },
+        { "id": "live-rail", "type": "rail", "title": "Live Clips", "contentIds": ["showcase-clip", "showcase-external", "showcase-webrtc"] }
+      ]
+    },
+    {
+      "id": "showcase-apps",
+      "type": "collection",
+      "title": "Apps",
+      "layoutPreset": "appLauncher",
+      "blocks": [
+        { "id": "apps", "type": "grid", "title": "Open A Service", "contentIds": ["shortcut-weather", "shortcut-transit", "shortcut-alerts", "showcase-playlist"] },
+        { "id": "logos", "type": "providerLogoRail", "title": "Included Providers", "contentIds": ["provider-civic", "provider-culture", "provider-sports"] },
+        { "id": "mosaic", "type": "promoMosaic", "title": "Promoted", "contentIds": ["showcase-feature", "showcase-series", "showcase-photo"] }
+      ]
+    },
+    {
+      "id": "showcase-search",
+      "type": "search",
+      "title": "Search",
+      "layoutPreset": "searchKeyboardResults",
+      "blocks": [
+        { "id": "keyboard", "type": "searchKeyboard", "title": "Keyboard", "contentIds": [] },
+        { "id": "results", "type": "searchResults", "title": "Suggested Results", "contentIds": ["showcase-feature", "showcase-episode", "showcase-clip", "showcase-live-news"] },
+        { "id": "preview", "type": "searchPreview", "title": "Preview", "contentIds": ["showcase-feature"] }
+      ]
+    },
+    {
+      "id": "showcase-subscription",
+      "type": "subscription",
+      "title": "Subscription",
+      "layoutPreset": "bundleOffer",
+      "blocks": [
+        { "id": "offer", "type": "bundleOffer", "title": "Community Bundle", "contentIds": ["plan-community"] },
+        { "id": "providers", "type": "providerLogoRail", "title": "Included", "contentIds": ["provider-civic", "provider-culture", "provider-sports"] },
+        { "id": "promo", "type": "promoMosaic", "title": "What You Get", "contentIds": ["showcase-feature", "showcase-live-news", "showcase-series"] }
+      ]
+    }
+  ],
+  "content": [
+    {
+      "id": "showcase-feature",
+      "type": "movie",
+      "title": "City Stories: The River After Dark",
+      "description": "Feature-length style item for cinematic hero, details, resume and MP4 playback.",
+      "durationSeconds": 30,
+      "posterUrl": "https://placehold.co/960x540/102A3A/F5F7F8?text=City+Stories",
+      "backgroundUrl": "https://placehold.co/1920x1080/102A3A/F5F7F8?text=Featured+City+Story",
+      "playback": { "url": "https://samplelib.com/lib/preview/mp4/sample-30s.mp4", "streamFormat": "mp4", "isLive": false },
+      "tags": ["hero", "movie", "mp4"]
+    },
+    {
+      "id": "showcase-series",
+      "type": "series",
+      "title": "Neighborhood Signals",
+      "description": "Series shell for non-direct playback details and catalog behavior.",
+      "posterUrl": "https://placehold.co/960x540/203040/F5F7F8?text=Series",
+      "backgroundUrl": "https://placehold.co/1920x1080/203040/F5F7F8?text=Neighborhood+Signals",
+      "tags": ["series"]
+    },
+    {
+      "id": "showcase-season",
+      "type": "season",
+      "title": "Neighborhood Signals: Season 1",
+      "description": "Season record to verify parser forward compatibility.",
+      "posterUrl": "https://placehold.co/960x540/263238/F5F7F8?text=Season+1",
+      "tags": ["season"]
+    },
+    {
+      "id": "showcase-episode",
+      "type": "episode",
+      "title": "Episode 01: Main Street",
+      "description": "Episode item with HLS playback.",
+      "durationSeconds": 634,
+      "posterUrl": "https://placehold.co/960x540/243B53/F5F7F8?text=Episode+01",
+      "playback": { "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", "streamFormat": "hls", "isLive": false },
+      "tags": ["episode", "hls"]
+    },
+    {
+      "id": "showcase-clip",
+      "type": "clip",
+      "title": "Transit Update",
+      "description": "Short DASH playback item for adapter coverage.",
+      "durationSeconds": 20,
+      "posterUrl": "https://placehold.co/960x540/164E63/F5F7F8?text=Transit+Update",
+      "playback": { "url": "https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd", "streamFormat": "dash", "isLive": false },
+      "tags": ["clip", "dash"]
+    },
+    {
+      "id": "showcase-photo",
+      "type": "photo",
+      "title": "Civic Photo Essay",
+      "description": "Photo item without playback.",
+      "posterUrl": "https://placehold.co/960x540/334155/F5F7F8?text=Photo+Essay",
+      "backgroundUrl": "https://placehold.co/1920x1080/334155/F5F7F8?text=Civic+Photo+Essay",
+      "tags": ["photo"]
+    },
+    {
+      "id": "showcase-live-news",
+      "type": "liveChannel",
+      "title": "News Live",
+      "description": "Live channel using MP4 test stream for smoke playback.",
+      "posterUrl": "https://placehold.co/960x540/7F1D1D/F5F7F8?text=News+Live",
+      "playback": { "url": "https://samplelib.com/lib/preview/mp4/sample-20s.mp4", "streamFormat": "mp4", "isLive": true },
+      "tags": ["live"]
+    },
+    {
+      "id": "showcase-live-weather",
+      "type": "liveChannel",
+      "title": "Weather Window",
+      "description": "Second live channel entry.",
+      "posterUrl": "https://placehold.co/960x540/0F766E/F5F7F8?text=Weather",
+      "playback": { "url": "https://filesamples.com/samples/video/mp4/sample_640x360.mp4", "streamFormat": "mp4", "isLive": true },
+      "tags": ["live", "weather"]
+    },
+    {
+      "id": "showcase-camera",
+      "type": "cameraStream",
+      "title": "Riverwalk Camera",
+      "description": "Camera stream placeholder routed through direct MP4 for smoke.",
+      "posterUrl": "https://placehold.co/960x540/365314/F5F7F8?text=Camera",
+      "playback": { "url": "https://samplelib.com/lib/preview/mp4/sample-10s.mp4", "streamFormat": "mp4", "isLive": true },
+      "tags": ["camera"]
+    },
+    {
+      "id": "showcase-playlist",
+      "type": "playlist",
+      "title": "Weekend Watchlist",
+      "description": "Playlist item for app launcher and poster list behavior.",
+      "posterUrl": "https://placehold.co/960x540/4C1D95/F5F7F8?text=Playlist",
+      "tags": ["playlist"]
+    },
+    {
+      "id": "shortcut-weather",
+      "type": "appShortcut",
+      "title": "Weather",
+      "description": "App shortcut item.",
+      "posterUrl": "https://placehold.co/512x512/0F766E/F5F7F8?text=Weather",
+      "tags": ["shortcut"]
+    },
+    {
+      "id": "shortcut-transit",
+      "type": "appShortcut",
+      "title": "Transit",
+      "description": "App shortcut item.",
+      "posterUrl": "https://placehold.co/512x512/1D4ED8/F5F7F8?text=Transit",
+      "tags": ["shortcut"]
+    },
+    {
+      "id": "shortcut-alerts",
+      "type": "appShortcut",
+      "title": "Alerts",
+      "description": "App shortcut item.",
+      "posterUrl": "https://placehold.co/512x512/B45309/F5F7F8?text=Alerts",
+      "tags": ["shortcut"]
+    },
+    {
+      "id": "showcase-external",
+      "type": "clip",
+      "title": "YouTube Civic Brief",
+      "description": "YouTube item should show graceful fallback, not direct Media3 playback.",
+      "posterUrl": "https://placehold.co/960x540/111827/F5F7F8?text=YouTube",
+      "playback": { "url": "https://www.youtube.com/watch?v=example001", "streamFormat": "youtube", "isLive": false },
+      "tags": ["youtube"]
+    },
+    {
+      "id": "showcase-webrtc",
+      "type": "cameraStream",
+      "title": "WebRTC Camera Placeholder",
+      "description": "Unsupported WebRTC item for graceful fallback.",
+      "posterUrl": "https://placehold.co/960x540/581C87/F5F7F8?text=WebRTC",
+      "playback": { "url": "https://example.com/webrtc/session", "streamFormat": "webrtc", "isLive": true },
+      "tags": ["webrtc", "unsupported"]
+    },
+    {
+      "id": "provider-civic",
+      "type": "providerLogo",
+      "title": "Civic",
+      "posterUrl": "https://placehold.co/512x288/0F172A/F5F7F8?text=Civic",
+      "tags": ["provider"]
+    },
+    {
+      "id": "provider-culture",
+      "type": "providerLogo",
+      "title": "Culture",
+      "posterUrl": "https://placehold.co/512x288/312E81/F5F7F8?text=Culture",
+      "tags": ["provider"]
+    },
+    {
+      "id": "provider-sports",
+      "type": "providerLogo",
+      "title": "Sports",
+      "posterUrl": "https://placehold.co/512x288/14532D/F5F7F8?text=Sports",
+      "tags": ["provider"]
+    },
+    {
+      "id": "plan-community",
+      "type": "playlist",
+      "title": "Community Bundle",
+      "description": "Subscription plan display item.",
+      "posterUrl": "https://placehold.co/960x540/92400E/F5F7F8?text=Bundle",
+      "tags": ["subscription"]
+    }
+  ],
+  "playback": {
+    "resumePolicy": "resume",
+    "bookmarkIntervalSeconds": 20
+  },
+  "analytics": {
+    "enabled": false,
+    "provider": "internal",
+    "eventEndpoint": "/api/telemetry/events",
+    "consentMode": "required",
+    "sampleRate": 1,
+    "events": ["app_start", "screen_view", "focus_change", "select_item", "play_start", "play_progress", "play_complete", "search", "error", "consent_update"]
+  },
+  "subscription": {
+    "enabled": true,
+    "entitlementMode": "optional",
+    "paymentProvider": "iap",
+    "restoreUrl": "https://example.com/restore",
+    "supportUrl": "https://example.com/support",
+    "plans": [
+      {
+        "id": "community-monthly",
+        "name": "Community Monthly",
+        "priceLabel": "$4.99",
+        "billingPeriod": "monthly",
+        "trialDays": 7,
+        "features": ["Local stories", "Live channels", "Partner bundle"]
+      }
+    ]
+  },
+  "capabilities": {
+    "remoteFocus": true,
+    "search": true,
+    "deepLinking": true,
+    "captions": true,
+    "drm": false,
+    "livePlayback": true
+  },
+  "platformOverrides": {
+    "android-tv": {
+      "preferredPosterAspectRatio": "16:9",
+      "unsupportedStreamFormats": ["webrtc", "youtube"],
+      "defaultScreen": "showcase-home"
+    },
+    "roku": {
+      "deepLinkMediaTypes": { "clip": "shortFormVideo", "movie": "movie" }
+    },
+    "webtv": {
+      "autoplay": false
+    }
+  }
+}

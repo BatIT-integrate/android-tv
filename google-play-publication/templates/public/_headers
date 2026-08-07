@@ -1,0 +1,15 @@
+/universal-media/android-tv/stable/manifest.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=300
+
+/universal-media/android-tv/stable/checksums.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=300
+
+/universal-media/android-tv/releases/*
+  Content-Type: application/json
+  Cache-Control: public, max-age=31536000, immutable
+
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600

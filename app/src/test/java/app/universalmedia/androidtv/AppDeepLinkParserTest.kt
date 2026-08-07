@@ -1,0 +1,32 @@
+package app.universalmedia.androidtv
+
+import app.universalmedia.androidtv.data.AppDeepLinkParser
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AppDeepLinkParserTest {
+    @Test
+    fun parsesOpenDeepLink() {
+        val deepLink = AppDeepLinkParser.parse("universalmedia://open?contentId=demo-hls")
+
+        assertEquals("demo-hls", deepLink?.contentId)
+        assertFalse(deepLink?.autoPlay ?: true)
+    }
+
+    @Test
+    fun parsesPlayDeepLink() {
+        val deepLink = AppDeepLinkParser.parse("universalmedia://play?contentId=demo-hls")
+
+        assertEquals("demo-hls", deepLink?.contentId)
+        assertTrue(deepLink?.autoPlay ?: false)
+    }
+
+    @Test
+    fun ignoresUnknownSchemeOrMissingContentId() {
+        assertNull(AppDeepLinkParser.parse("https://example.com/open?contentId=demo-hls"))
+        assertNull(AppDeepLinkParser.parse("universalmedia://open"))
+    }
+}

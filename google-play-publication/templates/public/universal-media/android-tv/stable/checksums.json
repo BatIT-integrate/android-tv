@@ -1,0 +1,7 @@
+{
+  "manifest.json": {
+    "sha256": "REPLACE_WITH_SHA256",
+    "publishVersion": "REPLACE_WITH_VERSION",
+    "publishedAt": "REPLACE_WITH_ISO_TIMESTAMP"
+  }
+}

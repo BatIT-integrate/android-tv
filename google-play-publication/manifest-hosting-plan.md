@@ -1,0 +1,88 @@
+# Production Manifest Hosting Plan
+
+## Recommendation
+
+Використати Cloudflare Pages або інший static HTTPS hosting із custom domain.
+
+Production аплет має читати stable URL:
+
+```text
+https://apps.example.com/universal-media/android-tv/stable/manifest.json
+```
+
+## Directory Shape
+
+```text
+public/
+  universal-media/
+    android-tv/
+      stable/
+        manifest.json
+        checksums.json
+      releases/
+        2026-08-07.1/
+          manifest.json
+          checksums.json
+        2026-08-07.2/
+          manifest.json
+          checksums.json
+```
+
+Starter template already exists in:
+
+```text
+google-play-publication/templates/public/
+```
+
+## Publish Flow
+
+```text
+draft manifest
+  -> schema validation
+  -> smoke package
+  -> releases/<version>/manifest.json
+  -> promote stable pointer
+```
+
+## Cache Policy
+
+Для `stable/manifest.json`:
+
+```text
+Cache-Control: public, max-age=300
+ETag: enabled by host
+Content-Type: application/json
+```
+
+Для `releases/<version>/manifest.json`:
+
+```text
+Cache-Control: public, max-age=31536000, immutable
+Content-Type: application/json
+```
+
+## Android Build Integration
+
+Release build має збиратися з production URL:
+
+```bash
+./gradlew bundleRelease -PMANIFEST_URL="https://apps.example.com/universal-media/android-tv/stable/manifest.json"
+```
+
+## Rollback
+
+Rollback не потребує нового APK:
+
+1. Перевірити попередній release manifest.
+2. Перепромотити `stable/manifest.json`.
+3. Дочекатися cache expiry.
+4. Перевірити app launch/playback.
+
+## Do Not Use
+
+Google Drive не використовувати для production manifest:
+
+- немає нормального hosting contract;
+- проблеми з direct URLs, headers і cache;
+- незручно підключати domain/rollback;
+- Drive website hosting давно припинений.

@@ -1,0 +1,96 @@
+package app.universalmedia.androidtv
+
+import app.universalmedia.androidtv.data.ManifestRepository
+import app.universalmedia.androidtv.model.StreamFormat
+import app.universalmedia.androidtv.model.UniversalManifest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class ManifestParsingTest {
+    @Test
+    fun parsesForwardCompatibleManifest() {
+        val raw = """
+            {
+              "schemaVersion": "0.1",
+              "futureTopLevel": true,
+              "app": {
+                "id": "demo",
+                "title": "Demo",
+                "version": "1.0.0",
+                "defaultLocale": "uk-UA"
+              },
+              "theme": {
+                "colors": {
+                  "background": "#101418",
+                  "surface": "#1B2229",
+                  "text": "#F4F7FA",
+                  "accent": "#2FBF71",
+                  "focus": "#F2C94C"
+                },
+                "posterAspectRatio": "16:9"
+              },
+              "navigation": { "rootRoute": { "name": "home" } },
+              "screens": [
+                {
+                  "id": "home",
+                  "type": "home",
+                  "title": "Home",
+                  "blocks": [
+                    { "id": "latest", "type": "rail", "contentIds": ["clip-1"] }
+                  ]
+                }
+              ],
+              "content": [
+                {
+                  "id": "clip-1",
+                  "type": "clip",
+                  "title": "Clip",
+                  "playback": {
+                    "url": "https://example.com/video.m3u8",
+                    "streamFormat": "hls"
+                  }
+                }
+              ],
+              "capabilities": { "remoteFocus": true }
+            }
+        """.trimIndent()
+
+        val manifest = ManifestRepository.defaultJson.decodeFromString(
+            UniversalManifest.serializer(),
+            raw,
+        )
+
+        assertEquals("demo", manifest.app.id)
+        assertEquals("latest", manifest.screens.single().blocks.single().id)
+        assertEquals(StreamFormat.Hls, manifest.content.single().playback?.streamFormat)
+        assertTrue(manifest.capabilities.remoteFocus)
+    }
+
+    @Test
+    fun parsesBundledShowcaseManifests() {
+        val universal = parseAsset("universal-showcase.manifest.json")
+        val riverCity = parseAsset("river-city-public-media.manifest.json")
+
+        assertEquals("universal-showcase-all-features", universal.app.id)
+        assertTrue(universal.screens.any { it.layoutPreset == "showcaseHub" })
+        assertTrue(universal.screens.any { it.layoutPreset == "liveNowGuide" })
+        assertTrue(universal.screens.any { it.layoutPreset == "appLauncher" })
+        assertTrue(universal.screens.any { it.layoutPreset == "searchKeyboardResults" })
+        assertTrue(universal.screens.any { it.layoutPreset == "bundleOffer" })
+        assertTrue(universal.content.any { it.type == "cameraStream" })
+        assertTrue(universal.content.any { it.playback?.streamFormat == StreamFormat.WebRtc })
+
+        assertEquals("river-city-public-media", riverCity.app.id)
+        assertTrue(riverCity.content.isNotEmpty())
+    }
+
+    private fun parseAsset(fileName: String): UniversalManifest {
+        val raw = File("src/main/assets/$fileName").readText()
+        return ManifestRepository.defaultJson.decodeFromString(
+            UniversalManifest.serializer(),
+            raw,
+        )
+    }
+}

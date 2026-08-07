@@ -1,0 +1,165 @@
+package app.universalmedia.androidtv.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+
+@Serializable
+data class UniversalManifest(
+    val schemaVersion: String,
+    val app: ManifestApp,
+    val theme: ManifestTheme,
+    val navigation: ManifestNavigation,
+    val screens: List<ManifestScreen> = emptyList(),
+    val content: List<ManifestContentItem> = emptyList(),
+    val playback: ManifestPlayback? = null,
+    val analytics: ManifestAnalytics? = null,
+    val capabilities: ManifestCapabilities = ManifestCapabilities(),
+    val platformOverrides: Map<String, JsonElement> = emptyMap(),
+)
+
+@Serializable
+data class ManifestApp(
+    val id: String,
+    val title: String,
+    val version: String,
+    val defaultLocale: String,
+    val logoUrl: String? = null,
+    val splashUrl: String? = null,
+)
+
+@Serializable
+data class ManifestTheme(
+    val colors: ManifestColors,
+    val posterAspectRatio: String = "16:9",
+)
+
+@Serializable
+data class ManifestColors(
+    val background: String,
+    val surface: String,
+    val text: String,
+    val mutedText: String? = null,
+    val accent: String,
+    val focus: String,
+)
+
+@Serializable
+data class ManifestNavigation(
+    val rootRoute: ManifestRoute,
+    val tabs: List<ManifestTab> = emptyList(),
+)
+
+@Serializable
+data class ManifestRoute(
+    val name: String,
+    val params: Map<String, JsonElement> = emptyMap(),
+)
+
+@Serializable
+data class ManifestTab(
+    val id: String,
+    val label: String,
+    val route: ManifestRoute,
+)
+
+@Serializable
+data class ManifestScreen(
+    val id: String,
+    val type: String,
+    val title: String,
+    val layoutPreset: String? = null,
+    val backgroundUrl: String? = null,
+    val heroContentId: String? = null,
+    val blocks: List<ManifestBlock> = emptyList(),
+)
+
+@Serializable
+data class ManifestBlock(
+    val id: String,
+    val type: String,
+    val title: String? = null,
+    val contentIds: List<String> = emptyList(),
+    val presentation: ManifestPresentation? = null,
+    val action: ManifestAction? = null,
+)
+
+@Serializable
+data class ManifestPresentation(
+    val variant: String? = null,
+    val tileSize: String? = null,
+    val showTitle: Boolean? = null,
+    val showMetadata: Boolean? = null,
+    val itemLimit: Int? = null,
+)
+
+@Serializable
+data class ManifestAction(
+    val type: String,
+    val route: ManifestRoute? = null,
+    val url: String? = null,
+)
+
+@Serializable
+data class ManifestContentItem(
+    val id: String,
+    val type: String,
+    val title: String,
+    val description: String? = null,
+    val durationSeconds: Int? = null,
+    val posterUrl: String? = null,
+    val backgroundUrl: String? = null,
+    val playback: ContentPlayback? = null,
+    val tags: List<String> = emptyList(),
+)
+
+@Serializable
+data class ContentPlayback(
+    val url: String,
+    val streamFormat: StreamFormat,
+    val isLive: Boolean = false,
+)
+
+@Serializable
+enum class StreamFormat {
+    @SerialName("hls")
+    Hls,
+
+    @SerialName("dash")
+    Dash,
+
+    @SerialName("mp4")
+    Mp4,
+
+    @SerialName("youtube")
+    Youtube,
+
+    @SerialName("webrtc")
+    WebRtc,
+
+    @SerialName("external")
+    External,
+}
+
+@Serializable
+data class ManifestPlayback(
+    val resumePolicy: String? = null,
+    val bookmarkIntervalSeconds: Int? = null,
+)
+
+@Serializable
+data class ManifestAnalytics(
+    val enabled: Boolean = false,
+    val provider: String? = null,
+    val eventEndpoint: String? = null,
+)
+
+@Serializable
+data class ManifestCapabilities(
+    val remoteFocus: Boolean = true,
+    val search: Boolean = false,
+    val deepLinking: Boolean = false,
+    val captions: Boolean = false,
+    val drm: Boolean = false,
+    val livePlayback: Boolean = false,
+)

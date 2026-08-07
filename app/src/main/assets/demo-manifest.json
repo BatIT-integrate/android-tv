@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "0.1",
+  "app": {
+    "id": "demo-android-tv-applet",
+    "title": "Universal Media Demo",
+    "version": "0.1.0",
+    "defaultLocale": "uk-UA",
+    "logoUrl": "https://placehold.co/512x512/png?text=UMP",
+    "splashUrl": "https://placehold.co/1920x1080/png?text=Universal+Media"
+  },
+  "theme": {
+    "colors": {
+      "background": "#101418",
+      "surface": "#1B2229",
+      "text": "#F4F7FA",
+      "mutedText": "#A9B4BF",
+      "accent": "#2FBF71",
+      "focus": "#F2C94C"
+    },
+    "posterAspectRatio": "16:9"
+  },
+  "navigation": {
+    "rootRoute": { "name": "home" },
+    "tabs": [
+      { "id": "home", "label": "Home", "route": { "name": "home" } },
+      { "id": "search", "label": "Search", "route": { "name": "search" } }
+    ]
+  },
+  "screens": [
+    {
+      "id": "home",
+      "type": "home",
+      "title": "Home",
+      "blocks": [
+        { "id": "featured", "type": "hero", "title": "Featured", "contentIds": ["demo-hls"] },
+        { "id": "latest", "type": "rail", "title": "Latest media", "contentIds": ["demo-hls", "demo-mp4", "demo-youtube"] }
+      ]
+    }
+  ],
+  "content": [
+    {
+      "id": "demo-hls",
+      "type": "clip",
+      "title": "HLS reference stream",
+      "description": "Тестовий HLS-потік для перевірки native player runtime.",
+      "posterUrl": "https://placehold.co/960x540/png?text=HLS+Stream",
+      "backgroundUrl": "https://placehold.co/1920x1080/png?text=Featured+HLS",
+      "playback": {
+        "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+        "streamFormat": "hls",
+        "isLive": false
+      },
+      "tags": ["featured", "hls"]
+    },
+    {
+      "id": "demo-mp4",
+      "type": "clip",
+      "title": "MP4 reference clip",
+      "description": "Direct MP4 playback через Media3.",
+      "posterUrl": "https://placehold.co/960x540/png?text=MP4+Clip",
+      "playback": {
+        "url": "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        "streamFormat": "mp4",
+        "isLive": false
+      },
+      "tags": ["mp4"]
+    },
+    {
+      "id": "demo-youtube",
+      "type": "clip",
+      "title": "YouTube external item",
+      "description": "Цей item показує graceful fallback для YouTube/external форматів.",
+      "posterUrl": "https://placehold.co/960x540/png?text=YouTube",
+      "playback": {
+        "url": "https://www.youtube.com/watch?v=example001",
+        "streamFormat": "youtube",
+        "isLive": false
+      },
+      "tags": ["youtube"]
+    }
+  ],
+  "playback": {
+    "resumePolicy": "resume",
+    "bookmarkIntervalSeconds": 20
+  },
+  "capabilities": {
+    "remoteFocus": true,
+    "search": true,
+    "deepLinking": true,
+    "captions": false,
+    "drm": false,
+    "livePlayback": false
+  },
+  "platformOverrides": {
+    "android-tv": {
+      "preferredPosterAspectRatio": "16:9",
+      "unsupportedStreamFormats": ["webrtc"]
+    }
+  }
+}
