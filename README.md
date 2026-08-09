@@ -34,10 +34,14 @@ Release readiness smoke:
 ```bash
 ./tools/validate-release-inputs.sh
 ./tools/prepare-hosting-package.sh local-smoke
+./tools/validate-hosting-package.sh --allow-placeholder-assetlinks
 ./gradlew testDebugUnitTest assembleDebug bundleRelease \
   -PAPP_LINK_HOST=apps.example.com \
   -PMANIFEST_URL=https://apps.example.com/universal-media/android-tv/stable/manifest.json
+./tools/validate-release-aab.sh
 ```
+
+Use strict `./tools/validate-hosting-package.sh` only after replacing `assetlinks.json` with the Play App Signing SHA-256 fingerprint.
 
 Release AAB smoke artifact:
 

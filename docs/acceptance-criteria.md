@@ -5,6 +5,7 @@
 Аплет вважається готовим для наступного handoff-кроку, якщо:
 
 - `Universal App Manifest` читається з `MANIFEST_URL`, а без нього працює fallback `assets/universal-showcase.manifest.json`;
+- generated hosting package для stable `MANIFEST_URL` містить повний `Universal App Manifest`, валідний checksum і проходить `./tools/validate-hosting-package.sh`;
 - bundled fixtures `universal-showcase.manifest.json` і `river-city-public-media.manifest.json` проходять parsing unit test;
 - default fallback `assets/universal-showcase.manifest.json` покриває майже всі поточні runtime можливості аплета;
 - невідомі optional manifest fields не ламають parsing;
@@ -23,6 +24,7 @@
 - resume position зберігається локально для direct playback formats;
 - repeated install/run на фізичному USB-телефоні не дає `FATAL EXCEPTION` у короткому `logcat`;
 - `./gradlew testDebugUnitTest assembleDebug` проходить.
+- release AAB проходить `./tools/validate-release-aab.sh`, включно з 32/64-bit ABI і 16 KB ELF alignment для bundled native libraries.
 
 ## Runtime v0.3
 

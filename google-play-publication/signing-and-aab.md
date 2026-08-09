@@ -76,6 +76,7 @@ Acceptance criteria перед кодом:
 
 ```bash
 ./gradlew clean testDebugUnitTest bundleRelease
+./tools/validate-release-aab.sh
 ```
 
 Release-style smoke with production placeholders:
@@ -90,6 +91,12 @@ Current local smoke output:
 
 ```text
 app/build/outputs/bundle/release/app-release.aab
+```
+
+Current local AAB compatibility check:
+
+```text
+release_aab_ok native_abis=4 elf_load_alignment=0x4000
 ```
 
 Local upload key fingerprint from the generated key:

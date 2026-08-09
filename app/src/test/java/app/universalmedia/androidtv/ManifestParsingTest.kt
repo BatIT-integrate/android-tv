@@ -4,6 +4,7 @@ import app.universalmedia.androidtv.data.ManifestRepository
 import app.universalmedia.androidtv.model.StreamFormat
 import app.universalmedia.androidtv.model.UniversalManifest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -96,8 +97,25 @@ class ManifestParsingTest {
         assertTrue(riverCity.content.isNotEmpty())
     }
 
+    @Test
+    fun parsesGeneratedStableHostingManifestWhenProvided() {
+        val path = System.getProperty("HOSTING_MANIFEST_UNDER_TEST")
+            ?: return
+        val manifest = parseFile(path)
+
+        assertFalse(manifest.app.id.isBlank())
+        assertFalse(manifest.app.version.isBlank())
+        assertTrue(manifest.navigation.tabs.isNotEmpty())
+        assertTrue(manifest.screens.isNotEmpty())
+        assertTrue(manifest.content.isNotEmpty())
+    }
+
     private fun parseAsset(fileName: String): UniversalManifest {
-        val raw = File("src/main/assets/$fileName").readText()
+        return parseFile("src/main/assets/$fileName")
+    }
+
+    private fun parseFile(path: String): UniversalManifest {
+        val raw = File(path).readText()
         return ManifestRepository.defaultJson.decodeFromString(
             UniversalManifest.serializer(),
             raw,

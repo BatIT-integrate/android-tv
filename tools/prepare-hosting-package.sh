@@ -36,5 +36,6 @@ cp "$PUBLIC_DIR/universal-media/android-tv/stable/checksums.json" \
 jq . "$PUBLIC_DIR/universal-media/android-tv/stable/manifest.json" >/dev/null
 jq . "$PUBLIC_DIR/universal-media/android-tv/stable/checksums.json" >/dev/null
 jq . "$PUBLIC_DIR/.well-known/assetlinks.json" >/dev/null
+"$ROOT_DIR/tools/validate-hosting-package.sh" --allow-placeholder-assetlinks "$OUT_DIR" >/dev/null
 
 echo "$OUT_DIR"

@@ -38,6 +38,7 @@ Local package generator:
 
 ```bash
 ./tools/prepare-hosting-package.sh <publishVersion>
+./tools/validate-hosting-package.sh --allow-placeholder-assetlinks
 ```
 
 Output:
@@ -47,6 +48,14 @@ build/manifest-hosting-package/
 ```
 
 This package can be uploaded to Cloudflare Pages, Firebase Hosting or another static host after replacing `assetlinks.json` fingerprint.
+
+`google-play-publication/templates/public/` is only a starter scaffold. The production upload directory must come from `build/manifest-hosting-package/`, because it contains a full `Universal App Manifest` generated from the applet/Portal fixture and a checksum matching `stable/manifest.json`.
+
+Before the real production upload, replace `assetlinks.json` with the Play App Signing SHA-256 fingerprint and run strict validation:
+
+```bash
+./tools/validate-hosting-package.sh
+```
 
 ## Publish Flow
 

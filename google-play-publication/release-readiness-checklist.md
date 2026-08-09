@@ -13,7 +13,8 @@
 - [x] Додати release signing config без secrets у git.
 - [x] Увімкнути release minify/shrink policy після smoke перевірки.
 - [x] Зібрати Android App Bundle smoke artifact: `app-release.aab`.
-- [ ] Зібрати Play upload-signed Android App Bundle із real upload key.
+- [x] Зібрати local upload-signed Android App Bundle із ignored local upload key.
+- [x] Додати local AAB validation gate для 32/64-bit ABI і 16 KB ELF alignment.
 - [ ] Перевірити versionCode/versionName.
 - [ ] Перевірити generated APKs у Play Console після upload.
 
@@ -23,9 +24,10 @@
 - [x] Додати template для HTTPS stable manifest URL.
 - [x] Додати release URL через `-PMANIFEST_URL=...`.
 - [x] Додати local hosting package generator.
+- [x] Додати validation gate для generated hosting package: full manifest shape + checksum.
 - [ ] Опублікувати HTTPS stable manifest URL на реальному домені.
-- [ ] Додати rollback strategy: stable pointer + versioned releases.
-- [ ] Додати cache headers: короткий `max-age`, `ETag` або checksum.
+- [x] Додати rollback strategy: stable pointer + versioned releases.
+- [x] Додати cache headers: короткий `max-age` для stable і checksum sidecar.
 - [ ] Перевірити fallback behavior, якщо endpoint недоступний.
 
 ## 4. Deep Links

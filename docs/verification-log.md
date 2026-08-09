@@ -80,6 +80,15 @@ Physical details/play/back smoke:
 - Window focus remained on `app.universalmedia.androidtv/.MainActivity`.
 - Short logcat samples after playback tests had no `FATAL EXCEPTION`, `AndroidRuntime` crash or real ANR.
 
+Portal-to-Android production contract gate:
+
+- Generated hosting package with `./tools/prepare-hosting-package.sh 2026-08-09.portal-android-contract`.
+- Local manifest contract validation passed with `./tools/validate-hosting-package.sh --allow-placeholder-assetlinks`.
+- Strict hosting validation intentionally remains blocked until `assetlinks.json` has the Play App Signing SHA-256 fingerprint.
+- Android unit tests parsed the generated stable manifest via `-DHOSTING_MANIFEST_UNDER_TEST=build/manifest-hosting-package/public/universal-media/android-tv/stable/manifest.json`.
+- Debug build and release AAB build passed against production-style `MANIFEST_URL`.
+- Release AAB compatibility validation passed: `release_aab_ok native_abis=4 elf_load_alignment=0x4000`.
+
 ## 2026-08-07
 
 Environment:

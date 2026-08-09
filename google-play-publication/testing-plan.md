@@ -11,8 +11,11 @@
 Required:
 
 - signed AAB uploaded;
+- local AAB passes `./tools/validate-release-aab.sh`;
 - app installs from Play internal track;
 - production manifest URL loads;
+- generated stable manifest package passes `./tools/validate-hosting-package.sh --allow-placeholder-assetlinks`;
+- final production hosting package passes strict `./tools/validate-hosting-package.sh` after Play App Signing SHA-256 is added;
 - no startup crash;
 - D-pad navigation works;
 - playback smoke works for `mp4`, `hls`, `dash`;
