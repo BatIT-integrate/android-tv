@@ -5,8 +5,8 @@
     "title": "Universal Showcase",
     "version": "1.0.0",
     "defaultLocale": "uk-UA",
-    "logoUrl": "https://placehold.co/512x512/071015/FFD166?text=US",
-    "splashUrl": "https://placehold.co/1920x1080/071015/FFD166?text=Universal+Showcase",
+    "logoUrl": "https://placehold.co/512x512/071015/FFD166.png?text=US",
+    "splashUrl": "https://placehold.co/1920x1080/071015/FFD166.png?text=Universal+Showcase",
     "support": {
       "websiteUrl": "https://example.com/universal-showcase"
     }
@@ -304,8 +304,8 @@
       "title": "City Stories: The River After Dark",
       "description": "Feature-length style item for cinematic hero, details, resume and MP4 playback.",
       "durationSeconds": 30,
-      "posterUrl": "https://placehold.co/960x540/102A3A/F5F7F8?text=City+Stories",
-      "backgroundUrl": "https://placehold.co/1920x1080/102A3A/F5F7F8?text=Featured+City+Story",
+      "posterUrl": "https://placehold.co/960x540/102A3A/F5F7F8.png?text=City+Stories",
+      "backgroundUrl": "https://placehold.co/1920x1080/102A3A/F5F7F8.png?text=Featured+City+Story",
       "playback": {
         "url": "https://samplelib.com/lib/preview/mp4/sample-30s.mp4",
         "streamFormat": "mp4",
@@ -330,8 +330,8 @@
       "type": "series",
       "title": "Neighborhood Signals",
       "description": "Series shell for non-direct playback details and catalog behavior.",
-      "posterUrl": "https://placehold.co/960x540/203040/F5F7F8?text=Series",
-      "backgroundUrl": "https://placehold.co/1920x1080/203040/F5F7F8?text=Neighborhood+Signals",
+      "posterUrl": "https://placehold.co/960x540/203040/F5F7F8.png?text=Series",
+      "backgroundUrl": "https://placehold.co/1920x1080/203040/F5F7F8.png?text=Neighborhood+Signals",
       "tags": [
         "series"
       ]
@@ -341,7 +341,7 @@
       "type": "season",
       "title": "Neighborhood Signals: Season 1",
       "description": "Season record to verify parser forward compatibility.",
-      "posterUrl": "https://placehold.co/960x540/263238/F5F7F8?text=Season+1",
+      "posterUrl": "https://placehold.co/960x540/263238/F5F7F8.png?text=Season+1",
       "tags": [
         "season"
       ]
@@ -352,7 +352,7 @@
       "title": "Episode 01: Main Street",
       "description": "Episode item with HLS playback.",
       "durationSeconds": 634,
-      "posterUrl": "https://placehold.co/960x540/243B53/F5F7F8?text=Episode+01",
+      "posterUrl": "https://placehold.co/960x540/243B53/F5F7F8.png?text=Episode+01",
       "playback": {
         "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
         "streamFormat": "hls",
@@ -369,7 +369,7 @@
       "title": "Transit Update",
       "description": "Short DASH playback item for adapter coverage.",
       "durationSeconds": 20,
-      "posterUrl": "https://placehold.co/960x540/164E63/F5F7F8?text=Transit+Update",
+      "posterUrl": "https://placehold.co/960x540/164E63/F5F7F8.png?text=Transit+Update",
       "playback": {
         "url": "https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd",
         "streamFormat": "dash",
@@ -385,8 +385,8 @@
       "type": "photo",
       "title": "Civic Photo Essay",
       "description": "Photo item without playback.",
-      "posterUrl": "https://placehold.co/960x540/334155/F5F7F8?text=Photo+Essay",
-      "backgroundUrl": "https://placehold.co/1920x1080/334155/F5F7F8?text=Civic+Photo+Essay",
+      "posterUrl": "https://placehold.co/960x540/334155/F5F7F8.png?text=Photo+Essay",
+      "backgroundUrl": "https://placehold.co/1920x1080/334155/F5F7F8.png?text=Civic+Photo+Essay",
       "tags": [
         "photo"
       ]
@@ -396,7 +396,7 @@
       "type": "liveChannel",
       "title": "News Live",
       "description": "Live channel using MP4 test stream for smoke playback.",
-      "posterUrl": "https://placehold.co/960x540/7F1D1D/F5F7F8?text=News+Live",
+      "posterUrl": "https://placehold.co/960x540/7F1D1D/F5F7F8.png?text=News+Live",
       "playback": {
         "url": "https://samplelib.com/lib/preview/mp4/sample-20s.mp4",
         "streamFormat": "mp4",
@@ -411,7 +411,7 @@
       "type": "liveChannel",
       "title": "Weather Window",
       "description": "Second live channel entry.",
-      "posterUrl": "https://placehold.co/960x540/0F766E/F5F7F8?text=Weather",
+      "posterUrl": "https://placehold.co/960x540/0F766E/F5F7F8.png?text=Weather",
       "playback": {
         "url": "https://filesamples.com/samples/video/mp4/sample_640x360.mp4",
         "streamFormat": "mp4",
@@ -427,7 +427,7 @@
       "type": "cameraStream",
       "title": "Riverwalk Camera",
       "description": "Camera stream placeholder routed through direct MP4 for smoke.",
-      "posterUrl": "https://placehold.co/960x540/365314/F5F7F8?text=Camera",
+      "posterUrl": "https://placehold.co/960x540/365314/F5F7F8.png?text=Camera",
       "playback": {
         "url": "https://samplelib.com/lib/preview/mp4/sample-10s.mp4",
         "streamFormat": "mp4",
@@ -442,7 +442,7 @@
       "type": "playlist",
       "title": "Weekend Watchlist",
       "description": "Playlist item for app launcher and poster list behavior.",
-      "posterUrl": "https://placehold.co/960x540/4C1D95/F5F7F8?text=Playlist",
+      "posterUrl": "https://placehold.co/960x540/4C1D95/F5F7F8.png?text=Playlist",
       "tags": [
         "playlist"
       ]
@@ -452,7 +452,7 @@
       "type": "appShortcut",
       "title": "Weather",
       "description": "App shortcut item.",
-      "posterUrl": "https://placehold.co/512x512/0F766E/F5F7F8?text=Weather",
+      "posterUrl": "https://placehold.co/512x512/0F766E/F5F7F8.png?text=Weather",
       "tags": [
         "shortcut"
       ],
@@ -466,7 +466,7 @@
       "type": "appShortcut",
       "title": "Transit",
       "description": "App shortcut item.",
-      "posterUrl": "https://placehold.co/512x512/1D4ED8/F5F7F8?text=Transit",
+      "posterUrl": "https://placehold.co/512x512/1D4ED8/F5F7F8.png?text=Transit",
       "tags": [
         "shortcut"
       ],
@@ -480,7 +480,7 @@
       "type": "appShortcut",
       "title": "Alerts",
       "description": "App shortcut item.",
-      "posterUrl": "https://placehold.co/512x512/B45309/F5F7F8?text=Alerts",
+      "posterUrl": "https://placehold.co/512x512/B45309/F5F7F8.png?text=Alerts",
       "tags": [
         "shortcut"
       ],
@@ -494,7 +494,7 @@
       "type": "clip",
       "title": "YouTube Civic Brief",
       "description": "YouTube item should show graceful fallback, not direct Media3 playback.",
-      "posterUrl": "https://placehold.co/960x540/111827/F5F7F8?text=YouTube",
+      "posterUrl": "https://placehold.co/960x540/111827/F5F7F8.png?text=YouTube",
       "playback": {
         "url": "https://www.youtube.com/watch?v=example001",
         "streamFormat": "youtube",
@@ -509,7 +509,7 @@
       "type": "cameraStream",
       "title": "WebRTC Camera Placeholder",
       "description": "Unsupported WebRTC item for graceful fallback.",
-      "posterUrl": "https://placehold.co/960x540/581C87/F5F7F8?text=WebRTC",
+      "posterUrl": "https://placehold.co/960x540/581C87/F5F7F8.png?text=WebRTC",
       "playback": {
         "url": "https://example.com/webrtc/session",
         "streamFormat": "webrtc",
@@ -524,7 +524,7 @@
       "id": "provider-civic",
       "type": "providerLogo",
       "title": "Civic",
-      "posterUrl": "https://placehold.co/512x288/0F172A/F5F7F8?text=Civic",
+      "posterUrl": "https://placehold.co/512x288/0F172A/F5F7F8.png?text=Civic",
       "tags": [
         "provider"
       ]
@@ -533,7 +533,7 @@
       "id": "provider-culture",
       "type": "providerLogo",
       "title": "Culture",
-      "posterUrl": "https://placehold.co/512x288/312E81/F5F7F8?text=Culture",
+      "posterUrl": "https://placehold.co/512x288/312E81/F5F7F8.png?text=Culture",
       "tags": [
         "provider"
       ]
@@ -542,7 +542,7 @@
       "id": "provider-sports",
       "type": "providerLogo",
       "title": "Sports",
-      "posterUrl": "https://placehold.co/512x288/14532D/F5F7F8?text=Sports",
+      "posterUrl": "https://placehold.co/512x288/14532D/F5F7F8.png?text=Sports",
       "tags": [
         "provider"
       ]
@@ -552,7 +552,7 @@
       "type": "playlist",
       "title": "Community Bundle",
       "description": "Subscription plan display item.",
-      "posterUrl": "https://placehold.co/960x540/92400E/F5F7F8?text=Bundle",
+      "posterUrl": "https://placehold.co/960x540/92400E/F5F7F8.png?text=Bundle",
       "tags": [
         "subscription"
       ],
@@ -568,7 +568,7 @@
       "type": "movie",
       "title": "DRM Sample Contract",
       "description": "Parser/runtime contract item for Widevine configuration. Not shown in default rails.",
-      "posterUrl": "https://placehold.co/960x540/0F172A/F5F7F8?text=DRM+Contract",
+      "posterUrl": "https://placehold.co/960x540/0F172A/F5F7F8.png?text=DRM+Contract",
       "playback": {
         "url": "https://example.com/protected/manifest.mpd",
         "streamFormat": "dash",

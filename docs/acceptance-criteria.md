@@ -40,6 +40,7 @@
 - YouTube/external playback відкривається platform intent policy, якщо device має handler;
 - `appShortcut` відкриває declared package/deep link/web URL через platform intent policy;
 - якщо external handler недоступний, UI показує зрозумілу помилку без crash;
+- фізичний Google TV / Android TV device проходить smoke: пульт рухає focus, `OK` відкриває details і запускає direct playback, `Back` повертає з player без crash;
 - custom scheme і HTTPS-style deep links парсяться unit test-ами;
 - `./gradlew testDebugUnitTest assembleDebug` проходить після нових adapters.
 

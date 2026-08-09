@@ -221,6 +221,17 @@ private fun FocusableText(
         modifier = Modifier
             .wrapContentWidth()
             .onFocusChanged { focused = it.isFocused }
+            .onKeyEvent { event ->
+                if (
+                    event.type == KeyEventType.KeyUp &&
+                    (event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter)
+                ) {
+                    onClick()
+                    true
+                } else {
+                    false
+                }
+            }
             .focusable()
             .clickable(onClick = onClick),
     )

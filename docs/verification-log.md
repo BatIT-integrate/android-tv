@@ -1,5 +1,85 @@
 # Android TV Applet Verification Log
 
+## 2026-08-09
+
+Physical Google TV onboarding:
+
+- Device: PEAQ Google TV 4K Stick.
+- Windows ADB serial observed: `2525013067`.
+- Initial ADB state: `unauthorized`.
+- Interpretation: Windows ADB sees the physical Google TV stick, but USB debugging RSA authorization still needs to be accepted on the TV.
+- Next required step: enable/confirm `Developer options` -> `USB debugging` and accept `Allow USB debugging?` on the device.
+- Runbook added: [physical-google-tv-device-setup.md](physical-google-tv-device-setup.md).
+
+After RSA approval:
+
+- ADB state changed to `device`.
+- ADB details: `product:SEI700SMSG`, `model:PGS4000`, `device:YZF`.
+- Physical display query: `wm size` returned `1920x1080`; `wm density` returned `320`.
+- APK install: `Success`.
+- Main activity launch: `Status: ok`, `Activity: app.universalmedia.androidtv/.MainActivity`.
+- Window focus: `app.universalmedia.androidtv/.MainActivity`.
+- Physical screenshot verified TV layout with side nav and focused showcase hero.
+- Short logcat sample after launch had no `FATAL EXCEPTION`, `AndroidRuntime` crash or ANR.
+
+Commands used:
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+/mnt/c/Users/Main/AppData/Local/Android/Sdk/platform-tools/adb.exe -s 2525013067 install -r app/build/outputs/apk/debug/app-debug.apk
+/mnt/c/Users/Main/AppData/Local/Android/Sdk/platform-tools/adb.exe -s 2525013067 shell am start -W app.universalmedia.androidtv/.MainActivity
+```
+
+Pending manual smoke:
+
+- physical remote `OK` opens details panel;
+- physical remote `OK` on `Play` opens direct playback;
+- physical remote `Back` returns from player without crash.
+
+Cable recovery note:
+
+- Device later appeared as `offline`; root cause was a bad/non-data USB cable.
+- After cable replacement, ADB returned to `2525013067 device product:SEI700SMSG model:PGS4000 device:YZF`.
+- Reinstall after cable replacement: `Success`.
+- Relaunch after cable replacement: `Status: ok`, `Activity: app.universalmedia.androidtv/.MainActivity`.
+- Window focus after relaunch: `app.universalmedia.androidtv/.MainActivity`.
+
+Manifest image loading note:
+
+- Physical PEAQ screenshot showed empty poster/background areas when fixture image URLs resolved as SVG placeholders.
+- Fixture manifest image URLs were changed to explicit PNG responses from the same manifest fields (`logoUrl`, `splashUrl`, `posterUrl`, `backgroundUrl`).
+- No content images were imported directly into the applet; content media access remains manifest-driven.
+- `coil-svg` support was added so future manifest-provided SVG image URLs can be decoded without bypassing the manifest.
+- Rebuild passed with `./gradlew testDebugUnitTest assembleDebug`.
+- Reinstall on `2525013067` returned `Success`; relaunch returned `Status: ok`.
+- Physical screenshot verified the focused home hero background renders from manifest URL.
+- D-pad navigation to `Continue Watching` verified poster cards and `Live Now` image areas render from manifest URLs.
+
+Side navigation smoke:
+
+- Initial physical test showed side nav focus moved with D-pad, but `OK` did not reliably activate focused text items.
+- Side nav text items now handle `DPAD_CENTER`, `Enter`, and `NumPadEnter` directly while preserving manifest-driven routes.
+- Rebuild passed with `./gradlew testDebugUnitTest assembleDebug`.
+- Reinstall on `2525013067` returned `Success`; relaunch returned `Status: ok`.
+- Physical D-pad/OK verified each manifest tab opens the expected screen:
+  - `Home` -> `Showcase Home`;
+  - `Live` -> `Live` with `Channels`;
+  - `Apps` -> `Apps` with `Open A Service`;
+  - `Search` -> `Search` with `Keyboard`;
+  - `Subscribe` -> `Subscription` with plan content.
+- Short logcat sample after the menu test had no `FATAL EXCEPTION`, `AndroidRuntime` crash or ANR.
+
+Physical details/play/back smoke:
+
+- Reinstall on `2525013067` returned `Success`; relaunch returned `Status: ok`.
+- Physical D-pad/OK on the focused home hero opened the details panel for `showcase-feature`.
+- Details panel showed manifest-provided poster, title, metadata badges and focused `Play` action.
+- `OK` on `Play` opened the direct player for the MP4 item; physical `Back` returned to the details panel without crash.
+- Direct play deep link for HLS item `showcase-episode` opened Media3 playback with visible video frame.
+- Physical `Back` returned from HLS playback to the details panel for `showcase-episode`.
+- Window focus remained on `app.universalmedia.androidtv/.MainActivity`.
+- Short logcat samples after playback tests had no `FATAL EXCEPTION`, `AndroidRuntime` crash or real ANR.
+
 ## 2026-08-07
 
 Environment:

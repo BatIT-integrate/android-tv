@@ -92,6 +92,7 @@ Default bundled manifest `universal-showcase.manifest.json` є "wide coverage" f
 - Acceptance criteria: [docs/acceptance-criteria.md](docs/acceptance-criteria.md)
 - Runtime contract: [docs/runtime-contract.md](docs/runtime-contract.md)
 - TV emulator setup: [docs/tv-emulator-setup.md](docs/tv-emulator-setup.md)
+- Physical Google TV device setup: [docs/physical-google-tv-device-setup.md](docs/physical-google-tv-device-setup.md)
 - Architecture decision: [../docs/adr/0048-android-tv-applet-manifest-runtime.md](../docs/adr/0048-android-tv-applet-manifest-runtime.md)
 - Telemetry/resume decision: [../docs/adr/0049-android-tv-telemetry-and-resume-runtime.md](../docs/adr/0049-android-tv-telemetry-and-resume-runtime.md)
 - Rich manifest fixture decision: [../docs/adr/0051-android-rich-manifest-fixture-and-screen-navigation.md](../docs/adr/0051-android-rich-manifest-fixture-and-screen-navigation.md)
