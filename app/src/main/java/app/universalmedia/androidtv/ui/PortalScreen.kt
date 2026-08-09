@@ -351,26 +351,33 @@ private fun ImmersiveHeroHeader(
     onAction: (PortalAction) -> Unit,
     compact: Boolean,
 ) {
+    val heroTitle = hero?.title?.takeIf { it.isNotBlank() } ?: screen.title
+    val providerLabel = hero?.providerName?.takeIf { it.isNotBlank() }
+        ?: manifest.app.title.takeIf { it.isNotBlank() && it != heroTitle }
+
     Column(
         modifier = Modifier
-            .fillMaxWidth(if (compact) 0.94f else 0.52f)
-            .padding(top = if (compact) 24.dp else 76.dp),
-        verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
+            .fillMaxWidth(if (compact) 0.94f else 0.62f)
+            .padding(top = if (compact) 28.dp else 28.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 12.dp),
     ) {
+        if (providerLabel != null) {
+            Text(
+                text = providerLabel,
+                color = colors.text,
+                fontSize = if (compact) 15.sp else 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Text(
-            text = hero?.title ?: screen.title,
+            text = heroTitle,
             color = colors.text,
-            fontSize = if (compact) 34.sp else 48.sp,
+            fontSize = if (compact) 32.sp else 40.sp,
+            lineHeight = if (compact) 38.sp else 46.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = hero?.providerName ?: manifest.app.title,
-            color = colors.text,
-            fontSize = if (compact) 17.sp else 20.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         if (!hero?.description.isNullOrBlank()) {
