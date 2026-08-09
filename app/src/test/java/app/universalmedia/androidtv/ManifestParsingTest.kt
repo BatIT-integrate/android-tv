@@ -3,6 +3,8 @@ package app.universalmedia.androidtv
 import app.universalmedia.androidtv.data.ManifestRepository
 import app.universalmedia.androidtv.model.StreamFormat
 import app.universalmedia.androidtv.model.UniversalManifest
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -95,6 +97,121 @@ class ManifestParsingTest {
 
         assertEquals("river-city-public-media", riverCity.app.id)
         assertTrue(riverCity.content.isNotEmpty())
+    }
+
+    @Test
+    fun resolvesManifestRelativeTelemetryEndpointAgainstManifestOrigin() {
+        val endpoint = ManifestRepository.resolveManifestRelativeUrl(
+            value = "/api/telemetry/events",
+            manifestUrl = "https://apps.example.com/universal-media/android-tv/stable/manifest.json",
+        )
+
+        assertEquals("https://apps.example.com/api/telemetry/events", endpoint)
+    }
+
+    @Test
+    fun parsesPortalGeneratedManifestSurfaceUsedByAndroidFallbacks() {
+        val raw = """
+            {
+              "schemaVersion": "0.1",
+              "app": {
+                "id": "portal-demo",
+                "title": "Portal Demo",
+                "version": "1.0.0",
+                "defaultLocale": "uk-UA"
+              },
+              "theme": {
+                "colors": {
+                  "background": "#101418",
+                  "surface": "#1B2229",
+                  "text": "#F4F7FA",
+                  "accent": "#2FBF71",
+                  "focus": "#F2C94C"
+                }
+              },
+              "navigation": { "rootRoute": { "name": "home" } },
+              "screens": [
+                {
+                  "id": "subscription",
+                  "type": "subscription",
+                  "title": "Subscribe",
+                  "statusText": "Premium catalog",
+                  "topTabs": [
+                    {
+                      "id": "home-tab",
+                      "label": "Home",
+                      "route": { "name": "screen", "params": { "screenId": "home" } }
+                    }
+                  ],
+                  "blocks": [
+                    {
+                      "id": "offer",
+                      "type": "bundleOffer",
+                      "title": "Upgrade"
+                    },
+                    {
+                      "id": "map",
+                      "type": "embed",
+                      "title": "Coverage map",
+                      "embed": {
+                        "url": "https://www.openstreetmap.org/export/embed.html",
+                        "title": "Coverage map",
+                        "sandboxPreset": "strict"
+                      }
+                    },
+                    {
+                      "id": "filters",
+                      "type": "actions",
+                      "title": "Filters",
+                      "actionItems": [
+                        {
+                          "label": "Movies",
+                          "selected": true,
+                          "action": {
+                            "type": "openCollection",
+                            "route": { "name": "screen", "params": { "screenId": "movies" } }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "content": [],
+              "analytics": {
+                "enabled": true,
+                "provider": "internal",
+                "eventEndpoint": "/api/telemetry/events"
+              },
+              "subscription": {
+                "enabled": true,
+                "entitlementMode": "required",
+                "paymentProvider": "iap",
+                "plans": [
+                  {
+                    "id": "bundle-basic",
+                    "name": "Bundle Basic",
+                    "priceLabel": "EUR 5.99",
+                    "billingPeriod": "monthly",
+                    "trialDays": 7,
+                    "features": ["Live", "Archive"]
+                  }
+                ]
+              }
+            }
+        """.trimIndent()
+
+        val manifest = ManifestRepository.defaultJson.decodeFromString(
+            UniversalManifest.serializer(),
+            raw,
+        )
+        val screen = manifest.screens.single()
+
+        assertEquals("Premium catalog", screen.statusText)
+        assertEquals("home-tab", screen.topTabs.single().jsonObject["id"]?.jsonPrimitive?.content)
+        assertEquals("https://www.openstreetmap.org/export/embed.html", screen.blocks[1].embed?.url)
+        assertEquals("Movies", screen.blocks[2].actionItems.single().label)
+        assertEquals("bundle-basic", manifest.subscription?.plans?.single()?.id)
     }
 
     @Test

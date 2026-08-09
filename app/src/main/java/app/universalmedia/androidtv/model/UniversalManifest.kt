@@ -14,6 +14,7 @@ data class UniversalManifest(
     val content: List<ManifestContentItem> = emptyList(),
     val playback: ManifestPlayback? = null,
     val analytics: ManifestAnalytics? = null,
+    val subscription: ManifestSubscription? = null,
     val capabilities: ManifestCapabilities = ManifestCapabilities(),
     val platformOverrides: Map<String, JsonElement> = emptyMap(),
 )
@@ -71,6 +72,8 @@ data class ManifestScreen(
     val layoutPreset: String? = null,
     val backgroundUrl: String? = null,
     val heroContentId: String? = null,
+    val topTabs: List<JsonElement> = emptyList(),
+    val statusText: String? = null,
     val blocks: List<ManifestBlock> = emptyList(),
 )
 
@@ -81,6 +84,8 @@ data class ManifestBlock(
     val title: String? = null,
     val contentIds: List<String> = emptyList(),
     val presentation: ManifestPresentation? = null,
+    val embed: ManifestEmbed? = null,
+    val actionItems: List<ManifestActionItem> = emptyList(),
     val action: ManifestAction? = null,
 )
 
@@ -98,6 +103,23 @@ data class ManifestAction(
     val type: String,
     val route: ManifestRoute? = null,
     val url: String? = null,
+)
+
+@Serializable
+data class ManifestActionItem(
+    val label: String,
+    val value: String? = null,
+    val selected: Boolean = false,
+    val action: ManifestAction? = null,
+)
+
+@Serializable
+data class ManifestEmbed(
+    val url: String,
+    val title: String? = null,
+    val sandboxPreset: String? = null,
+    val allowFullScreen: Boolean? = null,
+    val heightPx: Int? = null,
 )
 
 @Serializable
@@ -186,6 +208,26 @@ data class ManifestAnalytics(
     val enabled: Boolean = false,
     val provider: String? = null,
     val eventEndpoint: String? = null,
+)
+
+@Serializable
+data class ManifestSubscription(
+    val enabled: Boolean = false,
+    val entitlementMode: String = "none",
+    val paymentProvider: String? = null,
+    val restoreUrl: String? = null,
+    val supportUrl: String? = null,
+    val plans: List<ManifestSubscriptionPlan> = emptyList(),
+)
+
+@Serializable
+data class ManifestSubscriptionPlan(
+    val id: String,
+    val name: String,
+    val priceLabel: String? = null,
+    val billingPeriod: String? = null,
+    val trialDays: Int? = null,
+    val features: List<String> = emptyList(),
 )
 
 @Serializable

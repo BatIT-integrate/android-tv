@@ -52,13 +52,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.universalmedia.androidtv.model.ManifestAction
 import app.universalmedia.androidtv.model.ManifestBlock
 import app.universalmedia.androidtv.model.ManifestContentItem
+import app.universalmedia.androidtv.model.ManifestSubscriptionPlan
 import app.universalmedia.androidtv.model.ManifestTab
 import app.universalmedia.androidtv.model.StreamFormat
 import app.universalmedia.androidtv.model.UniversalManifest
 import app.universalmedia.androidtv.player.MediaPlayerScreen
 import coil3.compose.AsyncImage
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 @Composable
@@ -269,13 +274,27 @@ private fun HomeContent(
         }
 
         item {
-            Text(
-                text = screen.title,
-                color = colors.mutedText,
-                fontSize = if (compact) 16.sp else 18.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = screen.title,
+                    color = colors.mutedText,
+                    fontSize = if (compact) 16.sp else 18.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!screen.statusText.isNullOrBlank()) {
+                    Text(
+                        text = screen.statusText,
+                        color = colors.focus,
+                        fontSize = if (compact) 13.sp else 14.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (screen.topTabs.isNotEmpty()) {
+                    ManifestTopTabs(screen.topTabs, colors, onAction, compact)
+                }
+            }
         }
 
         screen.blocks.forEach { block ->
@@ -286,7 +305,48 @@ private fun HomeContent(
                     "grid", "promoMosaic" -> GridBlock(block, manifest, colors, onAction, compact)
                     "searchKeyboard" -> SearchKeyboardBlock(block, colors, searchQuery, onAction, compact)
                     "bundleOffer" -> BundleOfferBlock(block, manifest, colors, onAction, compact)
+                    "text", "banner" -> TextLikeBlock(block, colors, compact)
+                    "actions" -> ActionItemsBlock(block, colors, onAction, compact)
+                    "embed" -> EmbedFallbackBlock(block, colors, compact)
                     else -> RailBlock(block, manifest, colors, searchQuery, onAction, compact)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ManifestTopTabs(
+    tabs: List<JsonElement>,
+    colors: PortalColors,
+    onAction: (PortalAction) -> Unit,
+    compact: Boolean,
+) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(tabs.withIndex().toList(), key = { it.value.topTabId(it.index) }) { indexedTab ->
+            val tab = indexedTab.value
+            FocusableBox(
+                colors = colors,
+                modifier = Modifier
+                    .height(if (compact) 40.dp else 44.dp)
+                    .wrapContentWidth(),
+                onClick = { tab.screenId()?.let { onAction(PortalAction.OpenScreen(it)) } },
+            ) {
+                Box(
+                    modifier = Modifier
+                        .background(colors.surface)
+                        .padding(horizontal = 16.dp)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = tab.topTabLabel(indexedTab.index),
+                        color = colors.text,
+                        fontSize = if (compact) 14.sp else 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -548,8 +608,13 @@ private fun BundleOfferBlock(
     onAction: (PortalAction) -> Unit,
     compact: Boolean,
 ) {
-    val plan = block.contentItems(manifest).firstOrNull()
-    if (plan == null) {
+    val planContent = block.contentItems(manifest).firstOrNull()
+    val subscriptionPlan = manifest.subscription
+        ?.takeIf { it.enabled }
+        ?.plans
+        ?.firstOrNull()
+
+    if (planContent == null && subscriptionPlan == null) {
         UnsupportedBlock(block, colors)
         return
     }
@@ -559,7 +624,11 @@ private fun BundleOfferBlock(
         modifier = Modifier
             .fillMaxWidth()
             .height(if (compact) 190.dp else 220.dp),
-        onClick = { onAction(PortalAction.OpenDetails(plan.id)) },
+        onClick = {
+            if (planContent != null) {
+                onAction(PortalAction.OpenDetails(planContent.id))
+            }
+        },
     ) {
         Row(
             modifier = Modifier
@@ -570,8 +639,8 @@ private fun BundleOfferBlock(
             horizontalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             AsyncImage(
-                model = plan.posterUrl ?: plan.backgroundUrl,
-                contentDescription = plan.title,
+                model = planContent?.posterUrl ?: planContent?.backgroundUrl,
+                contentDescription = planContent?.title ?: subscriptionPlan?.name ?: block.displayTitle(),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(width = if (compact) 120.dp else 180.dp, height = if (compact) 120.dp else 150.dp)
@@ -585,7 +654,7 @@ private fun BundleOfferBlock(
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = plan.title,
+                    text = planContent?.title ?: subscriptionPlan?.displayName().orEmpty(),
                     color = colors.text,
                     fontSize = if (compact) 23.sp else 30.sp,
                     fontWeight = FontWeight.Bold,
@@ -593,7 +662,7 @@ private fun BundleOfferBlock(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = plan.description ?: "Subscription offer",
+                    text = planContent?.description ?: subscriptionPlan?.displayDescription() ?: "Subscription offer",
                     color = colors.mutedText,
                     fontSize = if (compact) 14.sp else 16.sp,
                     maxLines = 3,
@@ -601,6 +670,120 @@ private fun BundleOfferBlock(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun TextLikeBlock(
+    block: ManifestBlock,
+    colors: PortalColors,
+    compact: Boolean,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surface)
+            .padding(if (compact) 16.dp else 20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = block.displayTitle(),
+            color = if (block.type == "banner") colors.focus else colors.text,
+            fontSize = if (compact) 18.sp else 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun ActionItemsBlock(
+    block: ManifestBlock,
+    colors: PortalColors,
+    onAction: (PortalAction) -> Unit,
+    compact: Boolean,
+) {
+    val items = block.actionItems
+    if (items.isEmpty()) {
+        TextLikeBlock(block, colors, compact)
+        return
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = block.displayTitle(),
+            color = colors.text,
+            fontSize = if (compact) 20.sp else 22.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(items, key = { it.label }) { item ->
+                FocusableBox(
+                    colors = colors,
+                    modifier = Modifier
+                        .height(if (compact) 42.dp else 46.dp)
+                        .wrapContentWidth(),
+                    onClick = { item.action?.toPortalAction()?.let(onAction) },
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .background(if (item.selected) colors.accent else colors.surface)
+                            .padding(horizontal = 16.dp)
+                            .fillMaxHeight(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = item.label,
+                            color = if (item.selected) colors.background else colors.text,
+                            fontSize = if (compact) 14.sp else 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmbedFallbackBlock(
+    block: ManifestBlock,
+    colors: PortalColors,
+    compact: Boolean,
+) {
+    val embed = block.embed
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surface)
+            .padding(if (compact) 16.dp else 20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = embed?.title ?: block.displayTitle(),
+            color = colors.text,
+            fontSize = if (compact) 18.sp else 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = embed?.url ?: "Embed URL не задано у manifest.",
+            color = colors.mutedText,
+            fontSize = if (compact) 13.sp else 14.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = "Native Android TV renderer не відкриває зовнішній browser для embed blocks.",
+            color = colors.mutedText,
+            fontSize = if (compact) 13.sp else 14.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -954,6 +1137,35 @@ private fun ManifestTab.screenId(): String? {
     return raw?.jsonPrimitive?.content
 }
 
+private fun JsonElement.screenId(): String? =
+    runCatching {
+        jsonObject["route"]
+            ?.jsonObject
+            ?.get("params")
+            ?.jsonObject
+            ?.let { params -> params["screenId"] ?: params["id"] }
+            ?.jsonPrimitive
+            ?.contentOrNull
+    }.getOrNull()
+
+private fun JsonElement.topTabId(index: Int): String =
+    runCatching {
+        jsonObject["id"]?.jsonPrimitive?.contentOrNull
+            ?: jsonObject["label"]?.jsonPrimitive?.contentOrNull
+            ?: "tab-$index"
+    }.getOrElse {
+        jsonPrimitive.contentOrNull ?: "tab-$index"
+    }
+
+private fun JsonElement.topTabLabel(index: Int): String =
+    runCatching {
+        jsonObject["label"]?.jsonPrimitive?.contentOrNull
+            ?: jsonObject["id"]?.jsonPrimitive?.contentOrNull
+            ?: "Tab ${index + 1}"
+    }.getOrElse {
+        jsonPrimitive.contentOrNull ?: "Tab ${index + 1}"
+    }
+
 private fun ManifestBlock.displayTitle(): String =
     title ?: when (type) {
         "liveGuide" -> "Live Guide"
@@ -969,6 +1181,30 @@ private fun ManifestBlock.displayTitle(): String =
 
 private fun ManifestBlock.contentItems(manifest: UniversalManifest): List<ManifestContentItem> =
     contentIds.mapNotNull { id -> manifest.content.firstOrNull { it.id == id } }
+
+private fun ManifestAction.toPortalAction(): PortalAction? {
+    val screenId = route?.params?.get("screenId") ?: route?.params?.get("id")
+    return when (type) {
+        "openCollection", "openScreen" -> screenId?.jsonPrimitive?.content?.let { PortalAction.OpenScreen(it) }
+        "openDetails", "play" -> route?.params?.get("contentId")?.jsonPrimitive?.content?.let { PortalAction.OpenDetails(it) }
+        else -> null
+    }
+}
+
+private fun ManifestSubscriptionPlan.displayName(): String =
+    buildList {
+        add(name)
+        if (!priceLabel.isNullOrBlank()) add(priceLabel)
+    }.joinToString(" - ")
+
+private fun ManifestSubscriptionPlan.displayDescription(): String? {
+    val details = buildList {
+        billingPeriod?.let { add(it) }
+        trialDays?.takeIf { it > 0 }?.let { add("$it-day trial") }
+        addAll(features.take(3))
+    }
+    return details.takeIf { it.isNotEmpty() }?.joinToString(" - ")
+}
 
 @Composable
 private fun EmptyBlock(

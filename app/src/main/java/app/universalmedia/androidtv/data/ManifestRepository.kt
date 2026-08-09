@@ -2,6 +2,7 @@ package app.universalmedia.androidtv.data
 
 import android.content.Context
 import app.universalmedia.androidtv.BuildConfig
+import app.universalmedia.androidtv.model.ManifestAnalytics
 import app.universalmedia.androidtv.model.UniversalManifest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,6 +23,7 @@ class ManifestRepository(
             context.assets.open(assetManifestName).bufferedReader().use { it.readText() }
         }
         json.decodeFromString(UniversalManifest.serializer(), rawManifest)
+            .withManifestRelativeUrls(manifestUrl)
     }
 
     private fun fetchManifest(url: String): String {
@@ -49,5 +51,22 @@ class ManifestRepository(
             isLenient = true
             explicitNulls = false
         }
+
+        fun resolveManifestRelativeUrl(value: String?, manifestUrl: String): String? {
+            if (value.isNullOrBlank() || manifestUrl.isBlank()) return value
+            return runCatching {
+                URL(URL(manifestUrl), value).toString()
+            }.getOrElse { value }
+        }
     }
 }
+
+private fun UniversalManifest.withManifestRelativeUrls(manifestUrl: String): UniversalManifest {
+    if (manifestUrl.isBlank()) return this
+    return copy(
+        analytics = analytics?.withManifestRelativeUrls(manifestUrl),
+    )
+}
+
+private fun ManifestAnalytics.withManifestRelativeUrls(manifestUrl: String): ManifestAnalytics =
+    copy(eventEndpoint = ManifestRepository.resolveManifestRelativeUrl(eventEndpoint, manifestUrl))
