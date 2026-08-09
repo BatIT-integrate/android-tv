@@ -131,12 +131,21 @@ data class ManifestContentItem(
     val durationSeconds: Int? = null,
     val posterUrl: String? = null,
     val backgroundUrl: String? = null,
+    val providerName: String? = null,
+    val rating: ContentRating? = null,
+    val moods: List<String> = emptyList(),
     val playback: ContentPlayback? = null,
     val captions: List<CaptionTrack> = emptyList(),
     val drm: DrmConfig? = null,
     val entitlement: EntitlementConfig? = null,
     val appShortcut: AppShortcutConfig? = null,
     val tags: List<String> = emptyList(),
+)
+
+@Serializable
+data class ContentRating(
+    val source: String,
+    val value: String,
 )
 
 @Serializable

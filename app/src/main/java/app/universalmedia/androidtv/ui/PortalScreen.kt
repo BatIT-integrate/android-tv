@@ -112,6 +112,29 @@ private fun ReadyPortal(
                     onAction(PortalAction.PlaybackError(selectedContent.id, message, streamFormat))
                 },
             )
+        } else if (state.currentScreen.layoutPreset == "immersiveHeroRails") {
+            Box(modifier = Modifier.fillMaxSize()) {
+                ImmersiveHeroRailsContent(state.manifest, state.currentScreen, colors, state.searchQuery, onAction, compact)
+                if (state.selectedContent != null) {
+                    DetailsPanel(
+                        content = state.selectedContent,
+                        colors = colors,
+                        errorMessage = state.errorMessage,
+                        onPlay = { onAction(PortalAction.Play(it)) },
+                        onCache = { onAction(PortalAction.CacheContent(it)) },
+                        onDeleteCache = { onAction(PortalAction.DeleteCachedContent(it)) },
+                        onUnlock = { onAction(PortalAction.UnlockContent(it)) },
+                        cached = state.selectedContent.id in state.cachedContentIds,
+                        cacheInProgress = state.selectedContent.id in state.cacheInProgressContentIds,
+                        signedIn = state.signedIn,
+                        offlineCacheSizeBytes = state.offlineCacheSizeBytes,
+                        offlineCacheQuotaBytes = state.offlineCacheQuotaBytes,
+                        onDeleteAllCache = { onAction(PortalAction.DeleteAllCachedContent) },
+                        compact = compact,
+                        modifier = if (compact) Modifier.align(Alignment.Center) else Modifier.align(Alignment.CenterEnd),
+                    )
+                }
+            }
         } else if (compact) {
             Box(modifier = Modifier.fillMaxSize()) {
                 HomeContent(state.manifest, state.currentScreen, colors, state.searchQuery, onAction, compact)
@@ -240,6 +263,183 @@ private fun FocusableText(
             .focusable()
             .clickable(onClick = onClick),
     )
+}
+
+@Composable
+private fun ImmersiveHeroRailsContent(
+    manifest: UniversalManifest,
+    screen: app.universalmedia.androidtv.model.ManifestScreen,
+    colors: PortalColors,
+    searchQuery: String,
+    onAction: (PortalAction) -> Unit,
+    compact: Boolean,
+) {
+    val heroBlock = screen.blocks.firstOrNull { it.type == "hero" }
+    val hero = screen.heroContentId
+        ?.let { id -> manifest.content.firstOrNull { it.id == id } }
+        ?: heroBlock?.contentItems(manifest)?.firstOrNull()
+        ?: manifest.content.firstOrNull()
+    val railBlocks = screen.blocks.filter { it.id != heroBlock?.id }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AsyncImage(
+            model = hero?.backgroundUrl ?: hero?.posterUrl ?: screen.backgroundUrl,
+            contentDescription = hero?.title ?: screen.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.horizontalGradient(
+                        0f to colors.background.copy(alpha = 0.96f),
+                        0.42f to colors.background.copy(alpha = 0.64f),
+                        0.78f to colors.background.copy(alpha = 0.12f),
+                        1f to Color.Transparent,
+                    ),
+                ),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.62f to colors.background.copy(alpha = 0.12f),
+                        1f to colors.background.copy(alpha = 0.94f),
+                    ),
+                ),
+        )
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    start = if (compact) 28.dp else 58.dp,
+                    top = if (compact) 34.dp else 48.dp,
+                    end = if (compact) 24.dp else 36.dp,
+                    bottom = 28.dp,
+                ),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 22.dp else 28.dp),
+        ) {
+            item {
+                ImmersiveHeroHeader(manifest, screen, hero, colors, onAction, compact)
+            }
+            railBlocks.forEach { block ->
+                item {
+                    when (block.type) {
+                        "grid", "promoMosaic" -> GridBlock(block, manifest, colors, onAction, compact)
+                        "providerLogoRail" -> RailBlock(block, manifest, colors, searchQuery, onAction, compact)
+                        "text", "banner" -> TextLikeBlock(block, colors, compact)
+                        "actions" -> ActionItemsBlock(block, colors, onAction, compact)
+                        "embed" -> EmbedFallbackBlock(block, colors, compact)
+                        "bundleOffer" -> BundleOfferBlock(block, manifest, colors, onAction, compact)
+                        else -> RailBlock(block, manifest, colors, searchQuery, onAction, compact)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ImmersiveHeroHeader(
+    manifest: UniversalManifest,
+    screen: app.universalmedia.androidtv.model.ManifestScreen,
+    hero: ManifestContentItem?,
+    colors: PortalColors,
+    onAction: (PortalAction) -> Unit,
+    compact: Boolean,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth(if (compact) 0.94f else 0.52f)
+            .padding(top = if (compact) 24.dp else 76.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
+    ) {
+        Text(
+            text = hero?.title ?: screen.title,
+            color = colors.text,
+            fontSize = if (compact) 34.sp else 48.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = hero?.providerName ?: manifest.app.title,
+            color = colors.text,
+            fontSize = if (compact) 17.sp else 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (!hero?.description.isNullOrBlank()) {
+            Text(
+                text = hero.description.orEmpty(),
+                color = colors.mutedText,
+                fontSize = if (compact) 15.sp else 18.sp,
+                maxLines = if (compact) 3 else 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        ImmersiveMetadataRow(hero, colors, compact)
+        if (hero != null) {
+            FocusableBox(
+                colors = colors,
+                modifier = Modifier
+                    .width(if (compact) 160.dp else 190.dp)
+                    .height(if (compact) 48.dp else 54.dp),
+                autoFocus = true,
+                onClick = { onAction(PortalAction.OpenDetails(hero.id)) },
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(colors.accent),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = hero.primaryActionLabel(),
+                        color = colors.background,
+                        fontSize = if (compact) 16.sp else 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ImmersiveMetadataRow(
+    hero: ManifestContentItem?,
+    colors: PortalColors,
+    compact: Boolean,
+) {
+    val rating = hero?.rating
+    val labels = buildList {
+        if (rating != null) add("${rating.source} ${rating.value}")
+        addAll(hero?.moods.orEmpty().take(3))
+    }
+    if (labels.isEmpty()) return
+
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(labels, key = { it }) { label ->
+            Text(
+                text = label,
+                color = colors.text,
+                fontSize = if (compact) 13.sp else 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .background(colors.background.copy(alpha = 0.58f), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+        }
+    }
 }
 
 @Composable

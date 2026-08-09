@@ -215,6 +215,84 @@ class ManifestParsingTest {
     }
 
     @Test
+    fun parsesImmersiveHeroRailsManifestSurface() {
+        val raw = """
+            {
+              "schemaVersion": "0.1",
+              "app": {
+                "id": "immersive-demo",
+                "title": "Immersive Demo",
+                "version": "1.0.0",
+                "defaultLocale": "uk-UA"
+              },
+              "theme": {
+                "colors": {
+                  "background": "#101418",
+                  "surface": "#1B2229",
+                  "text": "#F4F7FA",
+                  "accent": "#2FBF71",
+                  "focus": "#F2C94C"
+                }
+              },
+              "navigation": { "rootRoute": { "name": "home" } },
+              "screens": [
+                {
+                  "id": "home",
+                  "type": "home",
+                  "title": "Home",
+                  "layoutPreset": "immersiveHeroRails",
+                  "heroContentId": "movie-1",
+                  "blocks": [
+                    {
+                      "id": "hero",
+                      "type": "hero",
+                      "contentIds": ["movie-1"],
+                      "presentation": {
+                        "variant": "immersiveBackdrop",
+                        "tileSize": "large",
+                        "showMetadata": true
+                      }
+                    },
+                    {
+                      "id": "top-picks",
+                      "type": "posterList",
+                      "title": "Top picks for you",
+                      "contentIds": ["movie-1"]
+                    }
+                  ]
+                }
+              ],
+              "content": [
+                {
+                  "id": "movie-1",
+                  "type": "movie",
+                  "title": "Mysterious Circumstance",
+                  "description": "A messenger investigates a mysterious death.",
+                  "posterUrl": "https://example.com/poster.jpg",
+                  "backgroundUrl": "https://example.com/backdrop.jpg",
+                  "providerName": "Rakuten TV",
+                  "rating": { "source": "IMDb", "value": "4.6" },
+                  "moods": ["Compelling", "Suspenseful", "Mysterious"]
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val manifest = ManifestRepository.defaultJson.decodeFromString(
+            UniversalManifest.serializer(),
+            raw,
+        )
+        val hero = manifest.content.single()
+
+        assertEquals("immersiveHeroRails", manifest.screens.single().layoutPreset)
+        assertEquals("immersiveBackdrop", manifest.screens.single().blocks.first().presentation?.variant)
+        assertEquals("Rakuten TV", hero.providerName)
+        assertEquals("IMDb", hero.rating?.source)
+        assertEquals("4.6", hero.rating?.value)
+        assertEquals(listOf("Compelling", "Suspenseful", "Mysterious"), hero.moods)
+    }
+
+    @Test
     fun parsesGeneratedStableHostingManifestWhenProvided() {
         val path = System.getProperty("HOSTING_MANIFEST_UNDER_TEST")
             ?: return
