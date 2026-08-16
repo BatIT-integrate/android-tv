@@ -28,6 +28,41 @@ Bundled fixtures:
 - `river-city-public-media.manifest.json`: imported manifest from the richer generated demo project.
 - `demo-manifest.json`: minimal legacy smoke fixture.
 
+## Manifest Trust Boundary
+
+A downloaded manifest is external configuration data, not an authority boundary. Before runtime adapters consume it, the applet must validate the manifest structure and security-sensitive fields.
+
+Production policy should validate at least:
+
+- supported `schemaVersion` and required fields;
+- valid and unique content identifiers;
+- supported playback declarations and URI schemes;
+- endpoint syntax and production endpoint policy;
+- security-sensitive fields without silently widening capabilities.
+
+Published production manifests should be traceable through version/provenance metadata such as `manifestId`, `projectId`, `version`, `schemaVersion`, `generatedAt`, `sourceRevision`, `environment`, `publisher` and `contentHash` when the publisher provides them.
+
+The distribution/runtime boundary should support a last-known-good manifest. A malformed new manifest must fail closed for the unsafe behavior and should not destroy a previously valid local fallback. Production publication should define explicit rollback/downgrade policy.
+
+See `docs/adr/0002-manifest-trust-and-runtime-security-boundary.md`.
+
+## Capability Policy
+
+Manifest fields request platform behavior; they do not grant arbitrary Android capabilities.
+
+External/privileged adapters must pass a policy check before execution. Production policy should constrain:
+
+- external URL/deep-link schemes;
+- web/telemetry/DRM hosts;
+- `appShortcut` package/deep-link targets;
+- credentials and request headers, which must not be supplied as public manifest secrets.
+
+Conceptual flow:
+
+```text
+manifest request -> capability resolver -> policy check -> platform adapter -> execution
+```
+
 ## Playback Mapping
 
 | Manifest `streamFormat` | Android behavior |
@@ -75,10 +110,22 @@ Telemetry is opt-in from public manifest intent:
 }
 ```
 
-The Android applet may post lightweight JSON events to `eventEndpoint`.
+The Android applet may post lightweight JSON events to `eventEndpoint` only after endpoint policy accepts the destination.
 Secrets, provider API keys and server-side forwarder credentials must stay outside the manifest and APK.
 
-## Resume
+Runtime/security telemetry should use stable identifiers where available and may include `eventId`, `sessionId`, hashed device identifier, `appId`, manifest id/version, `contentId`, event type, adapter, result/error code, timestamp and app version.
+
+Useful non-blocking diagnostics include manifest fetch/validation/fallback, playback failures, entitlement denial, blocked external intents, DRM failures, rejected deep links and unsupported adapters.
+
+## State Boundaries And Resume
+
+Runtime state is divided into:
+
+```text
+Published manifest = published configuration
+Local app state     = device/runtime state
+Backend/CMS state   = authoritative business/user state
+```
 
 Resume position is local device state keyed by:
 
@@ -86,7 +133,7 @@ Resume position is local device state keyed by:
 <appId>:<contentId>
 ```
 
-The applet may use local storage for resume. It must not write resume state back to CMS/admin APIs directly.
+The applet may use local storage for resume. It must not write resume state or other locally inferred state back to CMS/admin APIs directly. Any future authoritative backend mutation requires an explicit authenticated/validated backend API.
 
 ## Deep Links
 
@@ -103,6 +150,7 @@ Rules:
 - `open` opens details.
 - `play` opens direct player only if the content item has playback.
 - Unknown routes or missing content are ignored gracefully after manifest load.
+- External/deep-link execution remains subject to capability policy.
 - HTTPS App Links:
 
 ```text
@@ -117,5 +165,5 @@ https://<APP_LINK_HOST>/play/<contentId>
 - `entitlement.required=true` blocks playback until local runtime access state is satisfied.
 - Current auth/unlock implementation is a development gate and must be wired to production OAuth/Billing before paid rollout.
 - `searchKeyboard` updates query state; `searchResults` filters by title, description and tags.
-- `appShortcut` opens package/deep link/web URL through Android intent policy.
-- If no handler exists, the app shows an error without crashing.
+- `appShortcut` may open package/deep link/web URL only through Android intent policy and capability checks.
+- If a target is blocked or no handler exists, the app shows an error without crashing.
