@@ -46,6 +46,26 @@
 - custom scheme і HTTPS-style deep links парсяться unit test-ами;
 - `./gradlew testDebugUnitTest assembleDebug` проходить після нових adapters.
 
+## Runtime v0.4 Trust Boundary Hardening
+
+Перед production-oriented rollout runtime/publisher contract вважається hardened, якщо:
+
+- downloaded manifest проходить structural validation до виконання security-sensitive adapters;
+- unsupported/invalid `schemaVersion` або malformed security-sensitive fields fail closed;
+- unknown optional fields можуть ігноруватися, але не розширюють runtime capabilities;
+- production manifest має version/provenance metadata або publisher-side equivalent, достатній для traceability;
+- hosting/publisher layer перевіряє integrity через checksum/content hash, а runtime diagnostics можуть ідентифікувати accepted manifest version/hash;
+- malformed новий remote manifest не знищує last-known-good/fallback path;
+- production rollback/downgrade policy визначена явно;
+- external URL/deep-link schemes проходять allowlist/policy check до intent execution;
+- `appShortcut` package/deep-link/web target проходить capability policy;
+- telemetry endpoint і DRM license host проходять production endpoint policy;
+- manifest не може передати runtime secrets, privileged credentials або довільні auth headers;
+- locally inferred/resume/cache/search/development-unlock state не записується напряму в CMS/admin authoritative state;
+- blocked external intent, rejected deep link, manifest validation failure і manifest fallback мають non-blocking diagnostic/telemetry path без secrets або raw user PII;
+- policy rejection показує graceful UI/error behavior і не призводить до crash;
+- security boundary відповідає `docs/adr/0002-manifest-trust-and-runtime-security-boundary.md`.
+
 ## Non-goals
 
 - signed release build;
@@ -53,4 +73,5 @@
 - real Google Play Billing purchase flow без Play Console products;
 - DRM license server secrets або auth headers у manifest;
 - YouTube native SDK integration, якщо офіційний/дозволений SDK для Android TV не вибраний окремим ADR;
-- offline cache quota/eviction policy beyond app-specific manual cache.
+- offline cache quota/eviction policy beyond app-specific manual cache;
+- cryptographic manifest signing implementation until publisher/backend support is designed and accepted separately.
