@@ -32,12 +32,28 @@ class AppDeepLinkParserTest {
 
     @Test
     fun parsesHttpsWatchAndPlayLinks() {
-        val watch = AppDeepLinkParser.parse("https://apps.example.com/watch/demo-hls")
-        val play = AppDeepLinkParser.parse("https://apps.example.com/play/demo-hls")
+        val watch = AppDeepLinkParser.parse(
+            "https://apps.example.com/watch/demo-hls",
+            allowedHttpsHost = "apps.example.com",
+        )
+        val play = AppDeepLinkParser.parse(
+            "https://apps.example.com/play/demo-hls",
+            allowedHttpsHost = "apps.example.com",
+        )
 
         assertEquals("demo-hls", watch?.contentId)
         assertFalse(watch?.autoPlay ?: true)
         assertEquals("demo-hls", play?.contentId)
         assertTrue(play?.autoPlay ?: false)
+    }
+
+    @Test
+    fun rejectsHttpsLinksForUnexpectedHostWhenHostPolicyIsProvided() {
+        assertNull(
+            AppDeepLinkParser.parse(
+                "https://evil.example/watch/demo-hls",
+                allowedHttpsHost = "apps.example.com",
+            ),
+        )
     }
 }

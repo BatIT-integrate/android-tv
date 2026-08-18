@@ -1,6 +1,6 @@
 # Official Source References
 
-Checked on 2026-08-07.
+Checked on 2026-08-18.
 
 ## Google Play / Android Release
 
@@ -24,6 +24,12 @@ Checked on 2026-08-07.
 - Verify App Links: https://developer.android.com/training/app-links/verify-applinks
 - Test App Links: https://developer.android.com/training/app-links/test-applinks
 - Troubleshoot App Links: https://developer.android.com/training/app-links/troubleshoot
+
+## YouTube Provider Policy
+
+- YouTube API Services Terms and Policies: https://developers.google.com/youtube/terms
+- YouTube API Services Developer Policies: https://developers.google.com/youtube/terms/developer-policies
+- Complying with YouTube's Developer Policies: https://developers.google.com/youtube/terms/developer-policies-guide
 
 ## Static Hosting Candidates
 

@@ -23,7 +23,7 @@ Universal Media Portal TV brings curated video collections, live channels and me
 
 Browse featured stories, live streams, playlists and provider collections with TV remote-friendly navigation. The app uses a published media manifest so content can be updated without requiring a new app install.
 
-Supported playback includes MP4, HLS and DASH streams. Some provider-specific or external playback items may open as informational cards until a native platform adapter is enabled.
+Supported direct playback includes MP4, HLS and DASH streams. YouTube and other provider-specific items may open in the provider app or another platform handler when available.
 ```
 
 ## Category
@@ -72,5 +72,5 @@ Android TV, Google TV, video, live streaming, media portal, community media
 
 - Не обіцяти YouTube native playback, поки SDK adapter не реалізований.
 - Не обіцяти subscription purchase, поки IAP не реалізований.
-- Не обіцяти offline playback.
+- Не обіцяти автоматичний або cross-device offline playback.
 - Не використовувати Google Play / Android branding beyond allowed references.

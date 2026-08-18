@@ -10,11 +10,11 @@ data class AppDeepLink(
 )
 
 object AppDeepLinkParser {
-    fun parse(rawUri: String?): AppDeepLink? {
+    fun parse(rawUri: String?, allowedHttpsHost: String? = null): AppDeepLink? {
         if (rawUri.isNullOrBlank()) return null
         val uri = runCatching { URI(rawUri) }.getOrNull() ?: return null
 
-        if (uri.scheme == "https") return parseHttps(uri)
+        if (uri.scheme == "https") return parseHttps(uri, allowedHttpsHost)
         if (uri.scheme != "universalmedia") return null
 
         val action = uri.host.orEmpty()
@@ -28,7 +28,8 @@ object AppDeepLinkParser {
         }
     }
 
-    private fun parseHttps(uri: URI): AppDeepLink? {
+    private fun parseHttps(uri: URI, allowedHttpsHost: String?): AppDeepLink? {
+        if (!allowedHttpsHost.isNullOrBlank() && uri.host != allowedHttpsHost) return null
         val segments = uri.path.orEmpty().trim('/').split("/").filter { it.isNotBlank() }
         if (segments.size < 2) return null
         val action = segments[0]

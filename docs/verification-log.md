@@ -1,5 +1,36 @@
 # Android TV Applet Verification Log
 
+## 2026-08-18
+
+YouTube/Google TV readiness hardening:
+
+- Added production-v1 YouTube policy: `streamFormat: "youtube"` opens through external platform handlers and is accepted only for recognized YouTube hosts.
+- Added manifest validation before runtime adapters consume downloaded manifests.
+- Added last-known-good remote manifest storage with fallback to bundled asset when the remote manifest fails fetch/decode/validation.
+- Added policy checks for direct playback URL schemes, YouTube URLs, external/appShortcut URLs, telemetry endpoints and DRM license URLs.
+- Added HTTPS App Links host policy in runtime parsing through configured `APP_LINK_HOST`.
+- Updated Google Play publication docs to separate in-repo readiness from Play Console/domain blockers.
+
+Checks:
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+./tools/validate-release-inputs.sh
+./tools/prepare-hosting-package.sh local-smoke
+./tools/validate-hosting-package.sh --allow-placeholder-assetlinks
+./gradlew bundleRelease -PAPP_LINK_HOST=apps.example.com -PMANIFEST_URL=https://apps.example.com/universal-media/android-tv/stable/manifest.json
+./tools/validate-release-aab.sh
+```
+
+Result:
+
+- debug tests/build: passed;
+- release input validation: passed;
+- manifest hosting package validation with placeholder assetlinks allowed: passed;
+- release AAB smoke: passed;
+- release AAB compatibility validation passed: `release_aab_ok native_abis=4 elf_load_alignment=0x4000`;
+- R8 still emits Kotlin metadata compatibility warnings, but does not fail the release build.
+
 ## 2026-08-09
 
 Physical Google TV onboarding:

@@ -24,6 +24,7 @@ android {
         val appLinkHost = providers.gradleProperty("APP_LINK_HOST").orElse("apps.example.com").get()
         buildConfigField("String", "MANIFEST_URL", "\"$manifestUrl\"")
         buildConfigField("String", "ASSET_MANIFEST", "\"$assetManifest\"")
+        buildConfigField("String", "APP_LINK_HOST", "\"$appLinkHost\"")
         manifestPlaceholders["APP_LINK_HOST"] = appLinkHost
     }
 
