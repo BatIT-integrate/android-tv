@@ -20,6 +20,7 @@ class TelemetryClient(
     suspend fun send(event: TelemetryEvent, analytics: ManifestAnalytics?) {
         val endpoint = analytics?.eventEndpoint
         if (analytics?.enabled != true || endpoint.isNullOrBlank()) return
+        if (!ManifestPolicy.isAllowedTelemetryEndpoint(endpoint)) return
 
         withContext(Dispatchers.IO) {
             runCatching {

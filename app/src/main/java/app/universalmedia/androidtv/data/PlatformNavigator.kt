@@ -9,6 +9,8 @@ import app.universalmedia.androidtv.model.StreamFormat
 
 class PlatformNavigator(private val context: Context) {
     fun openExternal(content: ManifestContentItem): Boolean {
+        if (!ManifestPolicy.canOpenExternal(content)) return false
+
         val playback = content.playback
         val url = when {
             content.type == "appShortcut" -> content.appShortcut?.deepLinkUrl ?: content.appShortcut?.webUrl

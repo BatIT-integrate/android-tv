@@ -19,6 +19,9 @@
 - зберігає локальну resume position для direct playback;
 - відправляє opt-in playback telemetry, якщо manifest має `analytics.enabled=true` і `eventEndpoint`;
 - підтримує custom deep links `universalmedia://open?contentId=...` і `universalmedia://play?contentId=...`;
+- підтримує HTTPS App Links parsing для `/watch/<contentId>` і `/play/<contentId>` на configured `APP_LINK_HOST`;
+- валідовує manifest structure/security-sensitive fields перед runtime adapters;
+- зберігає last-known-good remote manifest і використовує bundled fallback, якщо remote manifest зламався;
 - має compact phone layout для USB smoke-тестів на фізичному телефоні;
 - не читає CMS напряму і не зберігає secrets у manifest.
 
@@ -119,7 +122,7 @@ On Windows from WSL, use the Windows SDK ADB when the phone is attached to Windo
 ## Межі MVP
 
 - DRM потребує production license server policy; secrets не кладуться в APK або public manifest.
-- Google Play Billing purchase flow ще треба підключити до реальних Play Console products.
+- Google Play Billing purchase flow ще треба підключити до реальних Play Console products перед paid/gated store release.
 - Production OAuth provider ще не підключений; поточний auth/unlock gate є runtime enforcement hook для тестів.
-- YouTube native SDK не доданий; поточна політика відкриває YouTube/external handler.
+- YouTube production v1 routing відкриває YouTube через external platform handler; native SDK/direct playback не додається без окремого ADR.
 - Offline cache поки manual app-specific cache без quota/eviction scheduler.

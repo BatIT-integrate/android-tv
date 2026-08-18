@@ -44,6 +44,14 @@ Published production manifests should be traceable through version/provenance me
 
 The distribution/runtime boundary should support a last-known-good manifest. A malformed new manifest must fail closed for the unsafe behavior and should not destroy a previously valid local fallback. Production publication should define explicit rollback/downgrade policy.
 
+Runtime implementation status:
+
+- downloaded manifests are decoded through a structural/runtime policy before use;
+- valid remote manifests are stored as last-known-good local fallback;
+- malformed remote manifests fall back to last-known-good, then bundled asset;
+- YouTube URLs are accepted only for recognized YouTube hosts and are routed externally;
+- telemetry and DRM endpoints are constrained before adapter use.
+
 See `docs/adr/0002-manifest-trust-and-runtime-security-boundary.md`.
 
 ## Capability Policy
@@ -70,7 +78,7 @@ manifest request -> capability resolver -> policy check -> platform adapter -> e
 | `mp4` | Media3 `ExoPlayer` direct URI playback |
 | `hls` | Media3 HLS playback |
 | `dash` | Media3 DASH playback |
-| `youtube` | external intent policy / future platform SDK adapter |
+| `youtube` | production v1 external intent policy; future platform SDK adapter requires a separate ADR |
 | `external` | external intent policy |
 | `webrtc` | unsupported in this MVP |
 

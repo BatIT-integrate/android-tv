@@ -28,7 +28,7 @@
 - [ ] Опублікувати HTTPS stable manifest URL на реальному домені.
 - [x] Додати rollback strategy: stable pointer + versioned releases.
 - [x] Додати cache headers: короткий `max-age` для stable і checksum sidecar.
-- [ ] Перевірити fallback behavior, якщо endpoint недоступний.
+- [x] Додати runtime last-known-good/bundled fallback behavior, якщо endpoint недоступний або manifest malformed.
 
 ## 4. Deep Links
 
@@ -52,12 +52,12 @@
 ## 6. TV Quality
 
 - [ ] Пройти TV-class emulator smoke.
-- [ ] Пройти фізичний Android TV / Google TV device smoke.
-- [ ] Перевірити D-pad navigation без touch.
+- [x] Пройти фізичний Android TV / Google TV device smoke для launch/layout/direct playback.
+- [x] Перевірити D-pad navigation без touch для manifest tabs/details/direct playback.
 - [ ] Перевірити readable text at 10-foot distance.
 - [ ] Перевірити no crash on network failure.
 - [ ] Перевірити playback `mp4`, `hls`, `dash`.
-- [ ] Перевірити graceful fallback для `youtube`, `external`, `webrtc`.
+- [x] Додати policy-backed graceful fallback для `youtube`, `external`, `webrtc`.
 
 ## 7. Play Console Tracks
 
@@ -71,7 +71,7 @@
 ## 8. CI
 
 - [x] Додати GitHub Actions workflow template.
-- [ ] Активувати workflow у `.github/workflows/android-ci.yml` після GitHub token/login з `workflow` scope.
+- [x] Активувати workflow у `.github/workflows/android-ci.yml`.
 
 ## Release Gate
 

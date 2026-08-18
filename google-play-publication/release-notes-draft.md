@@ -9,16 +9,17 @@ Includes:
 - manifest-driven home, live, apps, search and subscription screens;
 - Android TV remote navigation;
 - MP4, HLS and DASH playback through Media3;
-- graceful fallback for provider-specific formats;
-- custom QA deep links;
+- YouTube and external provider items opened through platform handlers;
+- custom QA deep links and HTTPS App Links parsing;
 - local resume position for direct playback.
+- captions, DRM configuration, app-local offline cache and development entitlement gates for runtime validation.
 
 Known limitations:
-- no DRM;
-- no native YouTube SDK playback;
-- no subscription purchase flow;
-- no offline playback;
-- search screen is currently a manifest-driven presentation smoke, not full text search.
+- no native YouTube SDK playback; YouTube opens externally in this build;
+- no production subscription purchase flow;
+- no production OAuth provider;
+- DRM requires production license server policy outside the public manifest;
+- offline cache remains app-local/manual without production quota or eviction scheduling.
 ```
 
 ## Closed Testing Template

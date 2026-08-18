@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleDeepLink(rawUri: String?) {
-        val deepLink = AppDeepLinkParser.parse(rawUri) ?: return
+        val deepLink = AppDeepLinkParser.parse(rawUri, BuildConfig.APP_LINK_HOST) ?: return
         viewModel.openDeepLink(deepLink.contentId, deepLink.autoPlay)
     }
 }
